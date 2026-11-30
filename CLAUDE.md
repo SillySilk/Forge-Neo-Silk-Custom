@@ -941,6 +941,21 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes.
     - **Verified live:** MOSS Moody 512², 12 steps, CFG 3, seed 777 → image, **0 tracebacks**. Unit tests pass: MOSS regional
       LoRA, Couple Krea. PDF report at `docs/updates/forge-neo-update-2026-11-22-2.33-1-g6d5aa3bc.pdf`.
+28. Latest merge: **2026-11-30** (unattended dashboard run): upstream/neo, **6 commits, UNTAGGED**, `2.33-1` → **`2.33-7-g696fe35d`**.
+    **2 conflicts**, both resolved; all canvas markers (1887 lines) and 63 CUSTOM markers in 30 files intact.
+    - `modules/initialize_util.py`: upstream fixed the same discarded-`build_middleware_stack()` bug as our `e3931682`, guarded by
+      `if app.middleware_stack is not None` (otherwise Starlette builds lazily with GZip already in `user_middleware`). Took upstream's;
+      our fix is no longer needed. Verified live: `/sdapi/v1/samplers` still answers `content-encoding: gzip`.
+    - `modules/processing.py`: the line-ending false conflict again. Took ours, added upstream's one line (`moss_do_reference` in the cache key).
+    - **Upstream content:** MOSS drops the Qwen3.5 TE's `visual` tower when `moss_do_reference` is Disable (reloads when it changes;
+      `has_vision` property), a Gradio bundle patch middleware (`GradioFastPropChangeMiddleware`, header `X-Forge-Gradio-Patch`) that
+      replaces the deleted `promptDebounce.js` / `prompt_debounce` option, natural path sort for checkpoints/modules (`model_path_sort_key`),
+      `paste_safe_guard` reworked, `gradioWarnings.js`, i18n and CPU fixes.
+    - Our `checkpoint_choices()` now sorts with upstream's `model_path_sort_key` too, so the filtered dropdown keeps upstream's order.
+    - No dependency changes.
+    - **Verified live:** MOSS (`Moody-Moss-Mix-V6`) 512², 12 steps, CFG 3, seed 777, twice (second run reused the model) → images,
+      **0 tracebacks**; Gradio patch header served. Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. PDF report at
+      `docs/updates/forge-neo-update-2026-11-30-2.33-7-g696fe35d.pdf`.
 
 ## Krea 2 — Reference / Edit / "ControlNet" (tested 2026-08-20)
 

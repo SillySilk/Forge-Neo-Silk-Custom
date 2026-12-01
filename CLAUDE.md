@@ -956,6 +956,18 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - **Verified live:** MOSS (`Moody-Moss-Mix-V6`) 512², 12 steps, CFG 3, seed 777, twice (second run reused the model) → images,
       **0 tracebacks**; Gradio patch header served. Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. PDF report at
       `docs/updates/forge-neo-update-2026-11-30-2.33-7-g696fe35d.pdf`.
+29. Latest merge: **2026-12-01** (unattended dashboard run): upstream/neo, **1 commit, UNTAGGED**, `2.33-7` → **`2.33-8-g1d8acfe7`**.
+    **Clean merge, zero conflicts**; only `modules/sd_models.py`, `ui_extra_networks_checkpoints.py`, `ui_settings.py` changed.
+    No ⚠ file touched; canvas markers (1887 lines) and 63 CUSTOM markers in 30 files intact.
+    - **Upstream content:** a `checkpoints_lock` (non-reentrant `threading.Lock`) guards the checkpoint registry: `list_models()`
+      scans disk before clearing, `calculate_shorthash()` hashes outside the lock and skips re-registering an entry a refresh replaced,
+      the Checkpoints card page and "calculate all hashes" take snapshots under it. Our `checkpoint_choices()` reads
+      `checkpoints_list.values()` without the lock (fine: it copies to a list). Don't call `list_models()` while holding the lock.
+    - No dependency changes.
+    - **Verified live:** MOSS (`Moody-Moss-Mix-V6`) 512², 12 steps, CFG 3, seed 777 → image; checkpoint list 17 = files on disk, still 17
+      after `/refresh-checkpoints`; **0 tracebacks**. (One earlier launch listed 13 at startup, 17 after refresh; not reproduced on relaunch,
+      likely G: drive waking.) Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. PDF report at
+      `docs/updates/forge-neo-update-2026-12-01-2.33-8-g1d8acfe7.pdf`.
 
 ## Krea 2 — Reference / Edit / "ControlNet" (tested 2026-08-20)
 

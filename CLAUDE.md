@@ -968,6 +968,15 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
       after `/refresh-checkpoints`; **0 tracebacks**. (One earlier launch listed 13 at startup, 17 after refresh; not reproduced on relaunch,
       likely G: drive waking.) Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. PDF report at
       `docs/updates/forge-neo-update-2026-12-01-2.33-8-g1d8acfe7.pdf`.
+30. Latest merge: **2026-12-02** (unattended dashboard run): upstream/neo, **2 commits, UNTAGGED**, `2.33-8` → **`2.33-10-g22505e9e`**.
+    **Clean merge, zero conflicts**; only `modules/sd_samplers_common.py` and `requirements.txt` changed. No ⚠ file touched;
+    canvas markers (1887 lines) and CUSTOM markers intact.
+    - **Upstream content:** `apply_refiner()` now calls `p.clear_prompt_cache()` before `setup_conds()`, so the refiner
+      re-encodes the prompt instead of reusing the first pass's cached conditioning.
+    - **Dependency bump:** comfy-kitchen 0.2.41 → 0.2.42.
+    - **Verified live:** MOSS (`Moody-Moss-Mix-V6`) 512², 12 steps, CFG 3, seed 777 → image; same with Refiner `MOSS Moody` at 0.6
+      → image, infotext shows the refiner; **0 tracebacks**. Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. PDF report at
+      `docs/updates/forge-neo-update-2026-12-02-2.33-10-g22505e9e.pdf`.
 
 ## Krea 2 — Reference / Edit / "ControlNet" (tested 2026-08-20)
 

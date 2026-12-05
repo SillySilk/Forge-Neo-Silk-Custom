@@ -15,7 +15,11 @@ from backend.nn.unet import (
     exists,
     timestep_embedding,
 )
-from backend.patcher.controlnet import logger
+# CUSTOM (Forge Neo): same named logger, without the circular import that breaks
+# MultiDiffusion when the ControlNet extension is disabled (2026-12-05)
+import logging
+
+logger = logging.getLogger("ControlNet")
 
 
 class OptimizedAttention(nn.Module):

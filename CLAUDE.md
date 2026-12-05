@@ -374,6 +374,8 @@ controlllite, ipadapter, radial, compile. Empty leftover folders `sd_forge_mod_g
 The inventory below predates this; entries for removed extensions are history. Overview page: https://claude.ai/artifact/JkevoKKjSNnWtgP6hr9ccK
 - `sd-civitai-browser-neo` is **not** in `disabled_extensions` (notes below say disabled) — it is live.
 - Soft MOSS faces = ADetailer Ultimate (0.4 denoise face redraw, settings remembered via `ad_remember_last_settings`), not a bug.
+  `adetailer-ultimate` was then **deleted** (user's call: softness seen even with it off). Reinstall from
+  github.com/xXIlRizzoXx/adetailer-ultimate if wanted. Leftover `ad_*` keys in config.json are inert.
 
 ### Extensions inventory — upstreams & update status (audited 2026-08-29)
 `extensions/` is its own repo (`SillySilk/forge-neo-silk-extensions`), **not** part of this

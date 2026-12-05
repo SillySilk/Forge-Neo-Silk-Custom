@@ -365,6 +365,16 @@ old name so legacy extensions (sd-dynamic-prompts, forge2_cleaner) still import 
   `build-canvas.sh`, `REFACTORING_*.md`, `.backup` files). The live files are the monolithic
   `canvas.js` + `shapes.js` only — never run a "build" step; edit `canvas.js` directly.
 
+### Extensions cleanup — 2026-12-05 (owner runs only MOSS + Krea 2)
+Deleted from `extensions/`: ADetailer-Neo, PussyWagon, ScribeNEO, composer_forge_neo, minimax-h3, moss-image-forge-neo,
+sd-forge-emotions, sd-forge-ic-light, sd-forge-krea-regional, sd-forge-lora-tidy, sd-webui-mosaic-outpaint, FreeU/SAG/PAG neo,
+sd-forge-cleaner (self-authored ones recoverable from extensions-repo commit before `4ab18ac`). Built-ins are **switched off,
+not deleted** (deleting breaks upstream merges): `disabled_extensions` = json_builder, controlnet + 4 preprocessors,
+controlllite, ipadapter, radial, compile. Empty leftover folders `sd_forge_mod_guidance`, `seed-variance-enhancer` removed.
+The inventory below predates this; entries for removed extensions are history. Overview page: https://claude.ai/artifact/JkevoKKjSNnWtgP6hr9ccK
+- `sd-civitai-browser-neo` is **not** in `disabled_extensions` (notes below say disabled) — it is live.
+- Soft MOSS faces = ADetailer Ultimate (0.4 denoise face redraw, settings remembered via `ad_remember_last_settings`), not a bug.
+
 ### Extensions inventory — upstreams & update status (audited 2026-08-29)
 `extensions/` is its own repo (`SillySilk/forge-neo-silk-extensions`), **not** part of this
 one. All were brought to their upstream HEAD on **2026-08-29** (restore point: extensions-repo

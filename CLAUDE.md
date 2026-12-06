@@ -989,6 +989,18 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - **Verified live:** MOSS (`Moody-Moss-Mix-V6`) 512², 12 steps, CFG 3, seed 777 → image; same with Refiner `MOSS Moody` at 0.6
       → image, infotext shows the refiner; **0 tracebacks**. Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. PDF report at
       `docs/updates/forge-neo-update-2026-12-02-2.33-10-g22505e9e.pdf`.
+31. Latest merge: **2026-12-06** (unattended dashboard run): upstream/neo, **6 commits**, `2.33-10` → **`2.33.1-1-g3e6168c3`**
+    (crosses the new tag **2.33.1**). **2 conflicts**: README (kept ours) and `canvas.js`.
+    - **`canvas.js`:** upstream's "sketch" commit changes the redraw in its erase-then-redraw (`destination-out` then stroke)
+      no-softness path from `source-over` to `lighter`. Our file never had that path (dropped with the custom base), so git
+      put the hunk inside `drawWithStamps`. Kept ours whole; nothing to apply. All 8 markers present, 1887 lines.
+    - **Upstream content:** new launch flag `--fast-fp16-excl-bf16`; `text_encoder_dtype(weight_dtype=)` keeps bf16 TEs in
+      bf16 when the GPU supports it (all TE loaders in `loader.py`); `memory_management.synchronize()` helper; quant_ops / mixed
+      precision / Wan cache tweaks. Our Qwen3 fp8 upcast still calls `text_encoder_dtype()` with no weight dtype, so it still
+      upcasts to float16 as before.
+    - No dependency changes.
+    - **Checked:** start-up only (per dashboard rules, no generations): our args accepted, `Startup time` reached, 0 tracebacks.
+      Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
 
 ## Krea 2 — Reference / Edit / "ControlNet" (tested 2026-08-20)
 

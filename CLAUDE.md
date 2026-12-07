@@ -376,6 +376,8 @@ The inventory below predates this; entries for removed extensions are history. O
 - Soft MOSS faces = ADetailer Ultimate (0.4 denoise face redraw, settings remembered via `ad_remember_last_settings`), not a bug.
   `adetailer-ultimate` was then **deleted** (user's call: softness seen even with it off). Reinstall from
   github.com/xXIlRizzoXx/adetailer-ultimate if wanted. Leftover `ad_*` keys in config.json are inert.
+  **Reinstalled 2026-12-06** at the owner's request (v26.2.0+plus.10, own `.git`). Its remembered settings may
+  turn the face redraw back on: check the ADetailer accordion is off when softness matters.
 
 ### Extensions inventory — upstreams & update status (audited 2026-08-29)
 `extensions/` is its own repo (`SillySilk/forge-neo-silk-extensions`), **not** part of this

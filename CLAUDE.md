@@ -1003,6 +1003,14 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes.
     - **Checked:** start-up only (per dashboard rules, no generations): our args accepted, `Startup time` reached, 0 tracebacks.
       Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
+32. Latest merge: **2026-12-09** (unattended dashboard run): upstream/neo, **6 commits, UNTAGGED**, `2.33.1-1` → **`2.33.1-7-ge7830806`**.
+    **Clean merge, zero conflicts**; no ⚠ file touched. Canvas markers (1887 lines) and CUSTOM markers intact.
+    - **Upstream content:** TAESD live preview decodes in tiles when VAE memory is short (`sd_samplers_common.py`); new filename
+      pattern `[model_architecture]` (the UI preset, upper-case) and `%s` (Unix time) in `[datetime<...>]`; ControlNet `cldm` /
+      `t2i_adapter` imported lazily; `sd_forge_sparse` rework; triton install spec quoted in `launch_utils.py`.
+    - **Dependency bump:** comfy-kitchen 0.2.42 → 0.2.43.
+    - **Checked:** start-up only (no generations): our args accepted, `Startup time` reached, 0 tracebacks.
+      Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
 
 ## Krea 2 — Reference / Edit / "ControlNet" (tested 2026-08-20)
 

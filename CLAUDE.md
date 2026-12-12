@@ -387,6 +387,7 @@ controlllite, ipadapter, radial, compile. Empty leftover folders `sd_forge_mod_g
 The inventory below predates this; entries for removed extensions are history. Overview page: https://claude.ai/artifact/JkevoKKjSNnWtgP6hr9ccK
 - 2026-12-11 (user's call): `sd_forge_pid` and `sd_forge_sparse` added to `disabled_extensions`; `--sd-webui-ar-plusplus`
   (Aspect Ratio buttons) **deleted** (no local edits; reinstall from github.com/altoiddealer/--sd-webui-ar-plusplus).
+  Both MOSS regional LoRA add-ons (`sd_forge_moss_regional_lora`, `_mp`) also disabled: box `<lora>` tags now apply globally.
 - `sd-civitai-browser-neo` is **not** in `disabled_extensions` (notes below say disabled) — it is live.
 - Soft MOSS faces = ADetailer Ultimate (0.4 denoise face redraw, settings remembered via `ad_remember_last_settings`), not a bug.
   `adetailer-ultimate` was then **deleted** (user's call: softness seen even with it off). Reinstall from

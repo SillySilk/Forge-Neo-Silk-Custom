@@ -385,6 +385,8 @@ sd-forge-cleaner (self-authored ones recoverable from extensions-repo commit bef
 not deleted** (deleting breaks upstream merges): `disabled_extensions` = json_builder, controlnet + 4 preprocessors,
 controlllite, ipadapter, radial, compile. Empty leftover folders `sd_forge_mod_guidance`, `seed-variance-enhancer` removed.
 The inventory below predates this; entries for removed extensions are history. Overview page: https://claude.ai/artifact/JkevoKKjSNnWtgP6hr9ccK
+- 2026-12-11 (user's call): `sd_forge_pid` and `sd_forge_sparse` added to `disabled_extensions`; `--sd-webui-ar-plusplus`
+  (Aspect Ratio buttons) **deleted** (no local edits; reinstall from github.com/altoiddealer/--sd-webui-ar-plusplus).
 - `sd-civitai-browser-neo` is **not** in `disabled_extensions` (notes below say disabled) — it is live.
 - Soft MOSS faces = ADetailer Ultimate (0.4 denoise face redraw, settings remembered via `ad_remember_last_settings`), not a bug.
   `adetailer-ultimate` was then **deleted** (user's call: softness seen even with it off). Reinstall from

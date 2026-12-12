@@ -1051,6 +1051,13 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes in requirements.
     - **Checked:** start-up only (no generations): migration ran, args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
       MOSS regional LoRA (both engines), Couple Krea. Ideogram's own `tests/test_presets.py` needs pytest (not in venv), not run.
+34. Latest merge: **2026-12-12** (unattended dashboard run): upstream/neo, **1 commit, UNTAGGED**, `2.34-4` → **`2.34-5-ga8d7cd21`**.
+    **Clean merge, zero conflicts**; only `modules/shared_options.py` (help text), `modules/ui_toprow.py` and `style.css` changed.
+    `moss_do_reference` two-choice custom and canvas markers (1887 lines) intact.
+    - **Upstream content:** the "Scrollable" Prompt Layout now gives prompt boxes a scrollbar and a resize handle (no auto-grow).
+    - No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
+      MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
 
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 

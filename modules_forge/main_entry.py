@@ -20,15 +20,18 @@ from modules import (
     ui_common,
 )
 from modules.util import model_path_sort_key
-from modules_forge.presets import PresetArch, is_video, use_distill, use_shift
+from modules_forge.presets import Preset, Sampling, load_presets, reset_registration
 
 logger = logging.getLogger("ui_models")
 setup_logger(logger)
 
-ui_forge_preset: gr.Radio
+DEFAULTS: dict[str, Preset] = {}
+ALL_PRESETS: dict[str, Preset] = {}
+
+ui_forge_preset: gr.Dropdown
 ui_checkpoint: gr.Dropdown
 ui_vae: gr.Dropdown
-ui_forge_unet_dtype: gr.Radio
+ui_forge_unet_dtype: gr.Dropdown
 _event_refresh: Dependency
 _event_load: Dependency
 
@@ -52,6 +55,7 @@ module_map: OrderedDict[str, str] = OrderedDict()
 
 def make_checkpoint_manager_ui():
     global ui_forge_preset, ui_checkpoint, ui_vae, ui_forge_unet_dtype, _event_refresh, _event_load
+    global DEFAULTS, ALL_PRESETS
 
     if shared.opts.sd_model_checkpoint in [None, "None", "none", ""]:
         if len(sd_models.checkpoints_list) == 0:
@@ -59,13 +63,18 @@ def make_checkpoint_manager_ui():
         if len(sd_models.checkpoints_list) > 0:
             shared.opts.set("sd_model_checkpoint", next(iter(sd_models.checkpoints_list.values())).name)
 
-    # CUSTOM (Forge Neo): presets for model families the user has retired are hidden from the dropdown
-    # (the enum itself is upstream's and is still used for LoRA tagging)
-    def preset_choices():
-        presets = [p for p in PresetArch.choices() if p not in shared.cmd_opts.disable_preset and p not in HIDDEN_PRESETS]
-        return sorted(presets) if shared.cmd_opts.sort_preset else presets
+    DEFAULTS, ALL_PRESETS = load_presets(set(shared.cmd_opts.disable_preset), main=True)
+    if not ALL_PRESETS:
+        raise ValueError("No Preset is Available...")
 
-    ui_forge_preset = gr.Dropdown(label="UI Preset", value=shared.opts.forge_preset, choices=preset_choices(), elem_id="forge_ui_preset")
+
+    # CUSTOM (Forge Neo): presets of model families the user has retired are hidden from the dropdown
+    # (the architectures themselves stay, e.g. for LoRA tagging)
+    shown = [name for name, preset in ALL_PRESETS.items() if preset.arch not in HIDDEN_PRESETS] or list(ALL_PRESETS)
+    choices: list[str] = sorted(shown) if shared.cmd_opts.sort_preset else shown
+    selected: str = next((p for p in choices if p == shared.opts.forge_preset), choices[0])
+
+    ui_forge_preset = gr.Dropdown(label="UI Preset", value=selected, choices=choices, elem_id="forge_ui_preset")
 
     ui_checkpoint = gr.Dropdown(label="Checkpoint", value=None, choices=None, elem_id="setting_sd_model_checkpoint", elem_classes=["model_selection"])
 
@@ -143,7 +152,8 @@ def checkpoint_choices(preset: str | None) -> list[str]:
     use_short = shared.opts.sd_checkpoint_dropdown_use_short
     infos = list(sd_models.checkpoints_list.values())
     if preset is not None and shared.opts.forge_filter_checkpoints_by_preset:
-        infos = [info for info in infos if preset_of(info.filename) in (None, preset)]
+        arch = ALL_PRESETS[preset].arch if preset in ALL_PRESETS else preset  # a preset name; the architecture decides
+        infos = [info for info in infos if preset_of(info.filename) in (None, arch)]
     infos.sort(key=lambda info: model_path_sort_key(info.filename))  # same natural order as upstream's checkpoint_tiles()
     return [info.short_title if use_short else info.name for info in infos]
 
@@ -186,6 +196,13 @@ def refresh_model_loading_parameters(*, refresh: bool = True, disable_log: bool 
     processing.need_global_unload = True
 
 
+def _save_models_to_preset(preset: str, key: str, value: str | list[str]):
+    preset_models: dict = shared.opts.data.get("forge_preset_models", {})
+    models: dict = preset_models.setdefault(preset, {})
+    models.update({key: value})
+    shared.opts.set("forge_preset_models", preset_models)
+
+
 def checkpoint_change(ckpt_name: str, preset: str, save=True, refresh=True) -> bool:
     """`ckpt_name` accepts valid aliases; returns `True` if checkpoint changed"""
     new_ckpt_info = sd_models.get_closet_checkpoint_match(ckpt_name)
@@ -195,7 +212,7 @@ def checkpoint_change(ckpt_name: str, preset: str, save=True, refresh=True) -> b
 
     shared.opts.set("sd_model_checkpoint", ckpt_name)
     if preset is not None:
-        shared.opts.set(f"forge_checkpoint_{preset}", ckpt_name)
+        _save_models_to_preset(preset, "checkpoint", ckpt_name)
 
     if save:
         shared.opts.save(shared.config_filename)
@@ -218,7 +235,7 @@ def modules_change(module_values: list, preset: str, save=True, refresh=True) ->
 
     shared.opts.set("forge_additional_modules", modules)
     if preset is not None:
-        shared.opts.set(f"forge_additional_modules_{preset}", modules)
+        _save_models_to_preset(preset, "modules", modules)
 
     if save:
         shared.opts.save(shared.config_filename)
@@ -229,7 +246,7 @@ def modules_change(module_values: list, preset: str, save=True, refresh=True) ->
 def dtype_change(dtype: str, preset: str, save=True, refresh=True) -> bool:
     shared.opts.set("forge_unet_storage_dtype", dtype)
     if preset is not None:
-        shared.opts.set(f"forge_unet_storage_dtype_{preset}", dtype)
+        _save_models_to_preset(preset, "dtype", dtype)
 
     if save:
         shared.opts.save(shared.config_filename)
@@ -250,13 +267,17 @@ def forge_main_entry():
     ui_img2img_steps = get_a1111_ui_component("img2img", "Steps")
 
     ui_txt2img_sampler = get_a1111_ui_component("txt2img", "sampler_name")
+    ui_txt2img_hr_sampler = get_a1111_ui_component("txt2img", "hr_sampler_name")
     ui_img2img_sampler = get_a1111_ui_component("img2img", "sampler_name")
     ui_txt2img_scheduler = get_a1111_ui_component("txt2img", "scheduler")
+    ui_txt2img_hr_scheduler = get_a1111_ui_component("txt2img", "hr_scheduler")
     ui_img2img_scheduler = get_a1111_ui_component("img2img", "scheduler")
 
     ui_txt2img_width = get_a1111_ui_component("txt2img", "Size-1")
+    ui_txt2img_hr_resize_x = get_a1111_ui_component("txt2img", "hr_resize_x")
     ui_img2img_width = get_a1111_ui_component("img2img", "Size-1")
     ui_txt2img_height = get_a1111_ui_component("txt2img", "Size-2")
+    ui_txt2img_hr_resize_y = get_a1111_ui_component("txt2img", "hr_resize_y")
     ui_img2img_height = get_a1111_ui_component("img2img", "Size-2")
 
     ui_txt2img_cfg = get_a1111_ui_component("txt2img", "CFG scale")
@@ -278,12 +299,16 @@ def forge_main_entry():
         ui_txt2img_hr_steps,
         ui_img2img_steps,
         ui_txt2img_sampler,
+        ui_txt2img_hr_sampler,
         ui_img2img_sampler,
         ui_txt2img_scheduler,
+        ui_txt2img_hr_scheduler,
         ui_img2img_scheduler,
         ui_txt2img_width,
+        ui_txt2img_hr_resize_x,
         ui_img2img_width,
         ui_txt2img_height,
+        ui_txt2img_hr_resize_y,
         ui_img2img_height,
         ui_txt2img_cfg,
         ui_txt2img_hr_cfg,
@@ -317,42 +342,57 @@ def _load_presets(ui_checkpoint: str, ui_vae: list[str], ui_forge_unet_dtype: st
     dtype_change(ui_forge_unet_dtype, ui_forge_preset, save=False, refresh=False)
     modules_change(ui_vae, ui_forge_preset, save=False, refresh=False)
     checkpoint_change(ui_checkpoint, ui_forge_preset, save=False, refresh=False)
-    # CUSTOM (Forge Neo): upstream refreshed only through checkpoint_change(), which returns
-    # early when the preset keeps the same checkpoint -- the new preset's VAE / TE were saved
-    # to opts but never reached the loader (e.g. Qwen checkpoint still paired with Klein's VAE
-    # -> "You do not have Qwen 2.5 state dict!"). Always save and refresh after a preset load.
     shared.opts.save(shared.config_filename)
     refresh_model_loading_parameters()
 
 
-def on_preset_change(preset: str):
-    assert preset is not None
-    shared.opts.set("forge_preset", preset)
+def _parse_value(val: int | float):
+    return gr.update(value=val) if val > 0 else gr.skip()
+
+
+def _parse_cfg2(preset: Preset):
+    is_flux = preset.arch in ["flux"]
+    label = "Distilled CFG Scale" if is_flux else "Shift"
+    vis = preset.distill if is_flux else preset.shift
+    attr = "dcfg" if is_flux else "shift"
+
+    def update(cfg: Sampling):
+        value = getattr(cfg, attr)
+        kwargs = {"value": value} if value > 0 else {}
+        return gr.update(**kwargs, label=label, visible=vis)
+
+    return [update(cfg) for cfg in (preset.t2i, preset.hr, preset.i2i)]
+
+
+def on_preset_change(preset_name: str):
+    assert preset_name is not None
+    shared.opts.set("forge_preset", preset_name)
     shared.opts.save(shared.config_filename)
 
-    if use_shift(preset):
-        d_args = {"visible": getattr(shared.opts, f"{preset}_show_shift", True), "label": "Shift"}
-    elif use_distill(preset):
-        d_args = {"visible": True, "label": "Distilled CFG Scale"}
-    else:
-        d_args = {"visible": False}
+    preset: Preset = ALL_PRESETS[preset_name]
+    default: Preset = DEFAULTS.get(preset.arch, preset)
 
-    if (fps := is_video(preset)) > 1:
-        batch_args_t2i = {"minimum": 1, "maximum": fps * 15 + 1, "step": fps, "label": "Frames", "value": getattr(shared.opts, f"{preset}_t2i_batch_size", 1)}
+    models: dict[str, str | list[str]] = shared.opts.forge_preset_models.get(preset.name, {})
+    checkpoint = models.get("checkpoint", shared.opts.sd_model_checkpoint)
+    modules = models.get("modules", [])
+    dtype = models.get("dtype", "Automatic")
+
+    if (fps := (preset.fps or default.fps)) > 1:
+        batch_args_t2i = {"minimum": 1, "maximum": fps * 15 + 1, "step": fps, "label": "Frames", "value": preset.t2i.batch_size}
     else:
-        batch_args_t2i = {"minimum": 1, "maximum": 8, "step": 1, "label": "Batch Size", "value": getattr(shared.opts, f"{preset}_t2i_batch_size", 1)}
+        batch_args_t2i = {"minimum": 1, "maximum": 8, "step": 1, "label": "Batch Size", "value": preset.t2i.batch_size}
 
     batch_args_i2i = batch_args_t2i.copy()
-    batch_args_i2i["value"] = getattr(shared.opts, f"{preset}_i2i_batch_size", 1)
+    batch_args_i2i["value"] = preset.i2i.batch_size
 
-    modules_value = [os.path.basename(m) for m in getattr(shared.opts, f"forge_additional_modules_{preset}", [])]
+    modules_value = [os.path.basename(m) for m in modules]
     if not shared.opts.sd_modules_dropdown_use_short:
         modules_value = [module_map[m] for m in modules_value if m in module_map]
 
     # CUSTOM (Forge Neo): only this preset's checkpoints; a remembered checkpoint of another type
     # (e.g. a preset never used before, which inherits the current model) gives way to the first match
-    ckpt_choices = checkpoint_choices(preset)
-    ckpt_value = getattr(shared.opts, f"forge_checkpoint_{preset}", shared.opts.sd_model_checkpoint)
+    ckpt_choices = checkpoint_choices(preset.name)
+    ckpt_value = checkpoint
     if ckpt_choices and ckpt_value not in ckpt_choices:
         ckpt_value = ckpt_choices[0]
 
@@ -360,29 +400,33 @@ def on_preset_change(preset: str):
         # ui_checkpoint, ui_vae, ui_forge_unet_dtype
         gr.update(choices=ckpt_choices, value=ckpt_value),
         gr.update(value=modules_value),
-        gr.update(value=getattr(shared.opts, f"forge_unet_storage_dtype_{preset}", "Automatic")),
+        gr.update(value=dtype),
         # ui_txt2img_steps, ui_txt2img_hr_steps, ui_img2img_steps
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_t2i_step", 20)) > 0 else gr.skip(),
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_t2i_hr_step", 20)) > 0 else gr.skip(),
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_i2i_step", 20)) > 0 else gr.skip(),
-        # ui_txt2img_sampler, ui_img2img_sampler, ui_txt2img_scheduler, ui_img2img_scheduler
-        gr.update(value=getattr(shared.opts, f"{preset}_t2i_sampler", "Euler")),
-        gr.update(value=getattr(shared.opts, f"{preset}_i2i_sampler", "Euler")),
-        gr.update(value=getattr(shared.opts, f"{preset}_t2i_scheduler", "Simple")),
-        gr.update(value=getattr(shared.opts, f"{preset}_i2i_scheduler", "Simple")),
-        # ui_txt2img_width, ui_img2img_width, ui_txt2img_height, ui_img2img_height
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_t2i_width", 1024)) > 0 else gr.skip(),
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_i2i_width", 1024)) > 0 else gr.skip(),
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_t2i_height", 1024)) > 0 else gr.skip(),
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_i2i_height", 1024)) > 0 else gr.skip(),
+        _parse_value(preset.t2i.step),
+        _parse_value(preset.hr.step),
+        _parse_value(preset.i2i.step),
+        # ui_txt2img_sampler, ui_txt2img_hr_sampler, ui_img2img_sampler
+        gr.update(value=preset.t2i.sampler),
+        gr.update(value=preset.hr.sampler),
+        gr.update(value=preset.i2i.sampler),
+        # ui_txt2img_scheduler, ui_txt2img_hr_scheduler, ui_img2img_scheduler
+        gr.update(value=preset.t2i.scheduler),
+        gr.update(value=preset.hr.scheduler),
+        gr.update(value=preset.i2i.scheduler),
+        # ui_txt2img_width, ui_txt2img_hr_resize_x, ui_img2img_width
+        _parse_value(preset.t2i.width),
+        _parse_value(preset.hr.width),
+        _parse_value(preset.i2i.width),
+        # ui_txt2img_height, ui_txt2img_hr_resize_y, ui_img2img_height
+        _parse_value(preset.t2i.height),
+        _parse_value(preset.hr.height),
+        _parse_value(preset.i2i.height),
         # ui_txt2img_cfg, ui_txt2img_hr_cfg, ui_img2img_cfg
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_t2i_cfg", 1.0)) > 0 else gr.skip(),
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_t2i_hr_cfg", 1.0)) > 0 else gr.skip(),
-        gr.update(value=v) if (v := getattr(shared.opts, f"{preset}_i2i_cfg", 1.0)) > 0 else gr.skip(),
-        # ui_txt2img_distilled_cfg, ui_img2img_distilled_cfg, ui_txt2img_hr_distilled_cfg
-        gr.update(value=getattr(shared.opts, f"{preset}_t2i_dcfg", 3.0), **d_args),
-        gr.update(value=getattr(shared.opts, f"{preset}_t2i_hr_dcfg", 3.0), **d_args),
-        gr.update(value=getattr(shared.opts, f"{preset}_i2i_dcfg", 3.0), **d_args),
+        _parse_value(preset.t2i.cfg),
+        _parse_value(preset.hr.cfg),
+        _parse_value(preset.i2i.cfg),
+        # ui_txt2img_distilled_cfg, ui_txt2img_hr_distilled_cfg, ui_img2img_distilled_cfg
+        *_parse_cfg2(preset),
         # ui_txt2img_batch_size, ui_img2img_batch_size
         gr.update(**batch_args_t2i),
         gr.update(**batch_args_i2i),
@@ -401,6 +445,7 @@ def capture_callbacks():
     global _CALLBACK_SET
     _CALLBACK_SET = False
     _refresh_callbacks.clear()
+    reset_registration()
 
 
 def on_refresh_checkpoint(callback: Callable, inputs: list[gr.components.Component] = None, outputs: list[gr.components.Component] = None):

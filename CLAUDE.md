@@ -1024,6 +1024,27 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - **Dependency bump:** comfy-kitchen 0.2.42 → 0.2.43.
     - **Checked:** start-up only (no generations): our args accepted, `Startup time` reached, 0 tracebacks.
       Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
+33. Latest merge: **2026-12-11** (unattended dashboard run): upstream/neo, **12 commits**, `2.33.1-7` → **`2.34-4-gfc764fa6`**
+    (crosses the new tag **2.34**). **3 conflicts**: README (kept ours), `modules/processing.py` (the line-ending false conflict;
+    took ours + upstream's Shift-infotext hunks) and `modules_forge/main_entry.py` (new preset system, see below).
+    - **Upstream rewrote the Preset system.** Presets are JSON now: `presets/builtin.json` (tracked), `presets/overrides.json` and
+      `presets/user.json` (gitignored), a Presets editor tab (`forge_presets_editor`), and presets have a **name** separate from
+      the arch (`moss` → "Moss-Image", `krea` → "Krea-2-Turbo", `klein` → "Flux.2-Klein", `qwen21` → "Qwen-Image-2.1").
+      `opts.forge_preset` holds the name; per-preset models live in one option `forge_preset_models[name] = {checkpoint, modules, dtype}`
+      (the old `forge_checkpoint_<arch>` / `forge_additional_modules_<arch>` keys and the `<arch>_t2i_*` options are gone).
+    - **Upstream's `verify_version()` now exits** unless config.json has `VERSION_UID = "PRESET+TORCH215"` (it asks for a clean
+      reinstall). Ours instead runs `modules_forge/preset_migration.py` (CUSTOM) once: models per preset → `forge_preset_models`,
+      sampling settings that differ from builtin → `presets/overrides.json`, `forge_preset` → name, `quicksettings_accordion`
+      bool → Off/Closed/Opened. Backup: `config.json.bak-pre-presets`. Ran on the real config 2026-12-11 (14 presets loaded).
+    - Customs re-anchored to the new system: `HIDDEN_PRESETS` filters by `preset.arch`; `checkpoint_choices()` takes a preset name and
+      maps it to its arch; `on_preset_change()` falls back to the first matching checkpoint from `forge_preset_models`; the wrong-module
+      retry `_preset_modules_for()` in `sd_models.py` reads `forge_preset_models`; `LORA_FOLDER_BY_PRESET` in `extraNetworks.js` is keyed by
+      preset name (arch keys kept). `_load_presets()` now always saves + refreshes upstream, so our comment there was dropped.
+    - Upstream also: torch 2.15/cu134 install defaults (only used on a fresh venv; ours stays 2.10), `mslk` attention fallback for
+      xformers, live preview by percent, AGENTS.md. `lora_preset_filter` (off) still compares arch with the preset *name* upstream.
+    - No dependency changes in requirements.
+    - **Checked:** start-up only (no generations): migration ran, args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
+      MOSS regional LoRA (both engines), Couple Krea. Ideogram's own `tests/test_presets.py` needs pytest (not in venv), not run.
 
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 

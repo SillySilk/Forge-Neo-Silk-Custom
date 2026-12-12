@@ -536,7 +536,11 @@ function extraNetworksControlFolderOnChange(event, tabname, extra_networks_tabna
 // CUSTOM (Forge Neo): the Lora folder follows the UI Preset, since a Lora only works on its own
 // model family (a mismatch is skipped with just a console warning). A preset with no folder of
 // its own shows them all. Picking a folder by hand still works, until the next preset change or page load.
-const LORA_FOLDER_BY_PRESET = { anima: "Anima", klein: "Klein", krea: "krea2", moss: "Moss", qwen21: "Qwen2.1" };
+// keyed by the UI Preset's name (upstream's preset system, 2.34) and, for older configs, its architecture
+const LORA_FOLDER_BY_PRESET = {
+    "Anima": "Anima", "Flux.2-Klein": "Klein", "Krea-2-Turbo": "krea2", "Moss-Image": "Moss", "Qwen-Image-2.1": "Qwen2.1",
+    anima: "Anima", klein: "Klein", krea: "krea2", moss: "Moss", qwen21: "Qwen2.1",
+};
 
 function syncLoraFolderToPreset() {
     const TABS = ["txt2img", "img2img"];

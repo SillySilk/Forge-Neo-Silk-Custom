@@ -335,13 +335,13 @@ def apply_token_merging(sd_model, token_merging_ratio):
 def _preset_modules_for(checkpoint_info, failed_modules: list[str]) -> tuple[str, list[str]] | None:
     """CUSTOM (Forge Neo): `(preset, modules)` of a UI Preset whose saved checkpoint is `checkpoint_info`
     and whose VAE / TE differ from `failed_modules`; the active preset is tried first"""
-    from modules_forge.presets import PresetArch
-
-    presets = [shared.opts.forge_preset] + [p for p in PresetArch.choices() if p != shared.opts.forge_preset]
+    preset_models: dict[str, dict] = shared.opts.data.get("forge_preset_models", {}) or {}
+    presets = [shared.opts.forge_preset] + [p for p in preset_models if p != shared.opts.forge_preset]
     for preset in presets:
-        if get_closet_checkpoint_match(getattr(shared.opts, f"forge_checkpoint_{preset}", None) or "") != checkpoint_info:
+        models = preset_models.get(preset, {})
+        if get_closet_checkpoint_match(models.get("checkpoint", None) or "") != checkpoint_info:
             continue
-        modules = getattr(shared.opts, f"forge_additional_modules_{preset}", [])
+        modules = models.get("modules", [])
         if modules and sorted(modules) != sorted(failed_modules) and all(os.path.isfile(m) for m in modules):
             return preset, list(modules)
     return None

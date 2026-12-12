@@ -321,6 +321,19 @@ GPL-3.0; credit header on each ported file). Package `lib_moss_regional_mp`, scr
 - **Tests:** from the forge-neo root, `venv/Scripts/python.exe extensions-builtin/sd_forge_moss_regional_lora_mp/tests/<file>.py`
   for each `test_*.py`; Original: `extensions-builtin/sd_forge_moss_regional_lora/tests/test_*.py` (includes `test_engine_switch.py`).
 
+### ImageStitch reference auto-switch — `extensions-builtin/sd_forge_reference_autoswitch` (added 2026-12-11)
+Our own add-on, no upstream file touched. A picture put into ImageStitch Integrated (txt2img or img2img) ticks its
+accordion on and sets the `moss_do_reference` quicksetting to ai-toolkit; deleting the last picture or Clear All
+References sets it back to Disable (ai-toolkit turns img2img into edit mode). Wired from the quicksetting's
+`after_component` hook, so it only acts while `moss_do_reference` is in Quicksettings. A gallery value set by a button
+handler does not fire the gallery's change event here, so Delete / Clear are hooked themselves; if upstream renames those
+buttons the switch-off stops working. Verified in a browser on both tabs.
+
+### `backend/attention.py` — `enable_gqa` in `attention_flash` (added 2026-12-11)
+With `--flash`, `attention_flash` dropped `enable_gqa`, so a masked GQA LLM call fell back to SDPA and died
+("size of tensor a (32) must match ... (8)"). Ideogram's Magic Prompt hit it every time. Both SDPA calls in that function
+now pass `enable_gqa=gqa`. Marked `# CUSTOM (Forge Neo)`; upstream edits this file.
+
 ### `backend/nn/moss_image.py` — mixed-length prompt batches (added 2026-10-28)
 MOSS-Image reads every text token, but Forge pads a shorter prompt in a batch by repeating its last
 token (`prompt_parser.stack_conds`). With sd-dynamic-prompts and batch size > 1 each image has its own
@@ -1011,6 +1024,31 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - **Dependency bump:** comfy-kitchen 0.2.42 → 0.2.43.
     - **Checked:** start-up only (no generations): our args accepted, `Startup time` reached, 0 tracebacks.
       Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
+
+## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
+
+ControlNet stays disabled: it cannot drive MOSS. thedeoxen's control LoRAs ("MOSS-Image Control" collection on HF,
+Apache-2.0) take the control picture as an **ImageStitch reference** with `moss_do_reference` = ai-toolkit (the
+auto-switch above sets it). Installed in `G:\LORAS\Moss\control\` (pose, depth, canny; sha256 checked). Card settings:
+LoRA 1.0, 30 steps, CFG 4, Euler/Simple, trained on MOSS SFT.
+- Pose test (example DWPose skeleton, 704x1024, seed 777): MOSS SFT followed arms + raised knee, Moody only the arms;
+  no LoRA = MOSS draws the skeleton itself. Clean images, ~85 s each. Depth and canny not tested yet.
+- Pose 3D (`extensions/sd-pose-3d-neo`) has no MOSS support of its own: use its OpenPose + hands / Depth output, ⤓ PNG,
+  into ImageStitch. Its Send to ControlNet button needs ControlNet and is useless for MOSS.
+- User guide (Claude Doc): https://claude.ai/artifact/35eMYK33GbhDqbEjbTHF4a
+
+## Ideogram 4.6 (`extensions/ideogram-forge-neo`, eduardoabreu81) — set up 2026-12-11
+
+Files (official `ideogram-ai/Ideogram-4.6-dev-Comfy`, gated, licence accepted on the user's HF account; sha256 checked):
+`models/Stable-diffusion/ideogram_4.6_int8_convrot.safetensors` (9.6 GB), `models/text_encoder/TE (Ideogram).safetensors`
+(= `qwen3vl_8b_int8_convrot`, 9.4 GB), Magic Prompt LoRA in `G:\LORAS\Ideogram\`, VAE = existing
+`models/VAE/flux2-vae.safetensors` (matches the official hash). Preset `ideogram` points at these (set via options API).
+- 1024², 12 steps, CFG 1, Euler, schedule "Ideogram 4.6": ~33 s with a new prompt (19 s sampling + model swaps), text clean.
+- INT8 model chosen over PotatoForge 6.5-bit / W4A8 (the user's call): the model fits; the squeeze is model + TE (19 GB).
+- `TE (Qwen Image 2.1)` (w4a8) also works for generation (~4 s faster, same images) but Magic Prompt takes 2.6x longer
+  on it (813 s vs 314 s). Keep `TE (Ideogram)`.
+- Magic Prompt is slow here: ~2-3 tokens/s, 5 min per caption (two passes). Needed the attention fix above.
+- sd-dynamic-prompts logs a parse traceback on a `$` in a prompt (e.g. "$4"); harmless, the prompt passes through.
 
 ## Krea 2 — Reference / Edit / "ControlNet" (tested 2026-08-20)
 

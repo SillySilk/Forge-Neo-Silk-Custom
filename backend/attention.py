@@ -381,12 +381,13 @@ def attention_flash(q, k, v, heads, mask=None, attn_precision=None, skip_reshape
             mask = mask.unsqueeze(1)
 
     causal = kwargs.get("causal", False)
+    gqa = kwargs.get("enable_gqa", False)
 
     # CUSTOM (Forge Neo): flash_attn only takes fp16/bf16. The Qwen vision towers
     # (MOSS / Krea 2 / Qwen edit references) run in fp32, which logged one error per
     # attention call before falling back. Go straight to SDPA for those, quietly.
     if q.dtype not in (torch.float16, torch.bfloat16):
-        out = operations.scaled_dot_product_attention(q, k, v, attn_mask=mask, dropout_p=0.0, is_causal=causal and mask is None)
+        out = operations.scaled_dot_product_attention(q, k, v, attn_mask=mask, dropout_p=0.0, is_causal=causal and mask is None, enable_gqa=gqa)
         if not skip_output_reshape:
             out = out.transpose(1, 2).reshape(b, -1, heads * dim_head)
         return out
@@ -406,7 +407,8 @@ def attention_flash(q, k, v, heads, mask=None, attn_precision=None, skip_reshape
         _fallback = True
 
     if _fallback:
-        out = operations.scaled_dot_product_attention(q, k, v, attn_mask=mask, dropout_p=0.0, is_causal=False)
+        # CUSTOM (Forge Neo): pass enable_gqa on, or a GQA LLM (Qwen3-VL in Ideogram's Magic Prompt) dies here
+        out = operations.scaled_dot_product_attention(q, k, v, attn_mask=mask, dropout_p=0.0, is_causal=False, enable_gqa=gqa)
 
     if not skip_output_reshape:
         out = out.transpose(1, 2).reshape(b, -1, heads * dim_head)

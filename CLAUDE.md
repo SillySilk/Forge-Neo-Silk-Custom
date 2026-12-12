@@ -388,6 +388,9 @@ The inventory below predates this; entries for removed extensions are history. O
 - 2026-12-11 (user's call): `sd_forge_pid` and `sd_forge_sparse` added to `disabled_extensions`; `--sd-webui-ar-plusplus`
   (Aspect Ratio buttons) **deleted** (no local edits; reinstall from github.com/altoiddealer/--sd-webui-ar-plusplus).
   Both MOSS regional LoRA add-ons (`sd_forge_moss_regional_lora`, `_mp`) also disabled: box `<lora>` tags now apply globally.
+- 2026-12-12 (user's call, after a MOSS compatibility check): **deleted** `ideogram-forge-neo`, `neo-krea2-conditioning`,
+  `sd-webui-reactor-Nsfw_freedom`, `sd-webui-merge-studio` (all stock GitHub copies, no local edits) and the Ideogram model files
+  (checkpoint, `TE (Ideogram)`, `G:\LORAS\Ideogram`). Forge Couple kept for Krea 2. Guide: https://claude.ai/artifact/44hnrL1AHZe3Zt1t9QQEia
 - `sd-civitai-browser-neo` is **not** in `disabled_extensions` (notes below say disabled) — it is live.
 - Soft MOSS faces = ADetailer Ultimate (0.4 denoise face redraw, settings remembered via `ad_remember_last_settings`), not a bug.
   `adetailer-ultimate` was then **deleted** (user's call: softness seen even with it off). Reinstall from
@@ -1062,6 +1065,8 @@ LoRA 1.0, 30 steps, CFG 4, Euler/Simple, trained on MOSS SFT.
 - User guide (Claude Doc): https://claude.ai/artifact/35eMYK33GbhDqbEjbTHF4a
 
 ## Ideogram 4.6 (`extensions/ideogram-forge-neo`, eduardoabreu81) — set up 2026-12-11
+
+> **Removed 2026-12-12** (extension and model files deleted). Kept as history; the `enable_gqa` attention fix stays.
 
 Files (official `ideogram-ai/Ideogram-4.6-dev-Comfy`, gated, licence accepted on the user's HF account; sha256 checked):
 `models/Stable-diffusion/ideogram_4.6_int8_convrot.safetensors` (9.6 GB), `models/text_encoder/TE (Ideogram).safetensors`

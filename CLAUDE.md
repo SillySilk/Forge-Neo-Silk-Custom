@@ -1058,6 +1058,20 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes.
     - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
       MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
+35. Latest merge: **2026-12-14** (unattended dashboard run): upstream/neo, **9 commits, UNTAGGED**, `2.34-5` → **`2.34-14-gf721d269`**.
+    **2 conflicts**: README (kept ours) and `modules/processing.py` (the line-ending false conflict; took ours and applied
+    upstream's one real change). All canvas markers (1887 lines) and CUSTOM markers intact.
+    - **Upstream reverted resolution-aware Shift:** `set_shift()` takes only `shift` again (no `width`/`height`), the
+      `--automatic-shift` flag is gone, and `base.py` lost the dynamic-shift maths. All three `set_shift` calls in
+      `processing.py` were trimmed to match. No extension here overrides `set_shift`.
+    - **Also upstream:** script `before/after_component` callbacks now run only inside a Gradio Blocks context (temporary
+      update components no longer fire them; `gradio_extensions.py`), Settings sections can group into Row/Column/Group,
+      option keys starting with `_` are left out of the API options model, DWPose annotator and ControlLLLite rework
+      (both disabled here), nunchaku wheel URL fix.
+    - No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, no merge-related errors. One traceback
+      at LoRA scan: `G:\LORAS\Moss\Style\ICE.safetensors` is listed but no longer on disk (file-side, not the merge).
+      Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
 
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 

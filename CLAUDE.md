@@ -1073,6 +1073,11 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
       at LoRA scan: `G:\LORAS\Moss\Style\ICE.safetensors` is listed but no longer on disk (file-side, not the merge).
       Unit tests pass: MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
 
+36. Latest merge: **2026-12-14** (second unattended dashboard run): upstream/neo, **1 commit, UNTAGGED**, `2.34-14` → **`2.34-15-g48805ea7`**.
+    **Clean merge, zero conflicts**; only `docker/entrypoint.sh` changed (not used on this Windows install). Canvas markers and CUSTOM markers intact.
+    - No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
+      MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 
 ControlNet stays disabled: it cannot drive MOSS. thedeoxen's control LoRAs ("MOSS-Image Control" collection on HF,

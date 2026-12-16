@@ -328,6 +328,9 @@ References sets it back to Disable (ai-toolkit turns img2img into edit mode). Wi
 `after_component` hook, so it only acts while `moss_do_reference` is in Quicksettings. A gallery value set by a button
 handler does not fire the gallery's change event here, so Delete / Clear are hooked themselves; if upstream renames those
 buttons the switch-off stops working. Verified in a browser on both tabs.
+- **Krea 2 too (2026-12-16):** the same picture also ticks `krea2_do_reference` ("[Krea2] Enable Reference"), and emptying
+  the gallery unticks it, so Krea 2 img2img works again with no references. Each setting is wired only if it is in Quicksettings
+  (`quicksettings_list` now has both). Verified in a browser: add → Krea ticked + MOSS ai-toolkit; Clear → both off.
 
 ### `backend/attention.py` — `enable_gqa` in `attention_flash` (added 2026-12-11)
 With `--flash`, `attention_flash` dropped `enable_gqa`, so a masked GQA LLM call fell back to SDPA and died

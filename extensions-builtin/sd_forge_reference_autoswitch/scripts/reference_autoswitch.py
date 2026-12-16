@@ -1,8 +1,9 @@
 # CUSTOM (Forge Neo): ImageStitch reference auto-switch.
 #
-# A picture put into ImageStitch Integrated ticks its accordion on and sets the
-# "[Moss-Image] Reference Method" quicksetting to ai-toolkit; emptying the gallery (Delete of the
-# last picture, Clear All References) sets it back to Disable, so plain img2img works again.
+# A picture put into ImageStitch Integrated ticks its accordion on and turns on each reference
+# quicksetting that is pinned: "[Moss-Image] Reference Method" -> ai-toolkit and "[Krea2] Enable
+# Reference" -> ticked. Emptying the gallery (Delete of the last picture, Clear All References)
+# turns them back off, so plain img2img works again.
 # Our own add-on: no upstream file is touched.
 #
 # The galleries are built inside the txt2img / img2img Blocks, the quicksetting later inside the
@@ -21,8 +22,11 @@ from gradio.context import Context
 from modules import script_callbacks
 from modules.ui_components import InputAccordionImpl
 
-SETTING_KEY = "moss_do_reference"
-ON, OFF = "ai-toolkit", "Disable"
+SETTINGS = {  # key: (value with pictures, value without)
+    "moss_do_reference": ("ai-toolkit", "Disable"),
+    "krea2_do_reference": (True, False),
+}
+SETTING_IDS = {f"setting_{key}": key for key in SETTINGS}
 GALLERY_IDS = {
     "script_txt2img_imagestitch_integrated_ref_latent",
     "script_img2img_imagestitch_integrated_ref_latent",
@@ -41,8 +45,9 @@ _last_accordion: InputAccordionImpl | None = None
 _stitches: list[_Stitch] = []
 
 
-def _switch(has_pictures: bool, with_accordion: bool):
-    value = ON if has_pictures else OFF
+def _switch(key: str, has_pictures: bool, with_accordion: bool):
+    on, off = SETTINGS[key]
+    value = on if has_pictures else off
     return (value, has_pictures) if with_accordion else value
 
 
@@ -69,7 +74,8 @@ def _after_component(component, **kwargs):
 
     # the setting is also built outside any Blocks; only the quicksetting copy, built inside the
     # main demo, can take events
-    if elem_id != f"setting_{SETTING_KEY}" or not _stitches or Context.root_block is None:
+    key = SETTING_IDS.get(elem_id)
+    if key is None or not _stitches or Context.root_block is None:
         return
 
     for s in _stitches:
@@ -79,23 +85,23 @@ def _after_component(component, **kwargs):
 
         # a picture dropped in or removed in the gallery itself
         for event in (s.gallery.upload, s.gallery.change):
-            event(fn=lambda g, acc=acc: _switch(bool(g), acc), inputs=[s.gallery], **common)
+            event(fn=lambda g, acc=acc, key=key: _switch(key, bool(g), acc), inputs=[s.gallery], **common)
 
         if clear := s.buttons.get("Clear All References"):
-            clear.click(fn=lambda acc=acc: _switch(False, acc), **common)
+            clear.click(fn=lambda acc=acc, key=key: _switch(key, False, acc), **common)
 
         if delete := s.buttons.get("Delete Selected Image"):
             if s.index is not None:
-                def after_delete(index, gallery, acc=acc):
+                def after_delete(index, gallery, acc=acc, key=key):
                     count = len(gallery or [])
                     removed = 1 if 0 <= index < count else 0
-                    return _switch(count - removed > 0, acc)
+                    return _switch(key, count - removed > 0, acc)
 
                 delete.click(fn=after_delete, inputs=[s.index, s.gallery], **common)
             else:
-                delete.click(fn=lambda g, acc=acc: _switch(len(g or []) > 1, acc), inputs=[s.gallery], **common)
+                delete.click(fn=lambda g, acc=acc, key=key: _switch(key, len(g or []) > 1, acc), inputs=[s.gallery], **common)
 
-    print(f"[Reference auto-switch] ImageStitch now switches {SETTING_KEY} ({len(_stitches)} galleries)")
+    print(f"[Reference auto-switch] ImageStitch now switches {key} ({len(_stitches)} galleries)")
 
 
 script_callbacks.on_after_component(_after_component, name="reference_autoswitch")

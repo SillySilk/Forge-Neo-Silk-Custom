@@ -540,7 +540,7 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
   | Wan 2.2 14B T2V (Q4 GGUF ×2, G:) | `wan` | `VAE (Wan video)` | `TE (Wan video)` (G:) |
   | **Qwen-Image-2.1 Turbo** (Comfy-Org `int8_convrot`, 7.3 GB) | `qwen21` | `VAE (Qwen Image 2.1)` | `TE (Qwen Image 2.1)` (Comfy-Org `qwen3vl_8b_w4a8`, 6.3 GB) |
   | **MOSS-Image SFT** (Comfy-Org `moss_image_sft_int8_convrot`, 5.4 GB; added 2026-10-21) | `moss` | `VAE (Klein + ERNIE + MOSS)` (the full FLUX.2 VAE, as the moss-image-forge-neo extension asks; switched 2026-10-22. `VAE FLUX.2 small (spare)` is Comfy-Org `flux2-vae_small`, a slimmer decoder, kept as a spare) | `TE (MOSS-Image)` (Comfy-Org `qwen3.5_9b_w4a8_gptq`, 7.3 GB). Preset defaults are 50 steps, CFG 3, Euler/Simple: about 57 s at 1024² on the 4060 Ti |
-  | Krea 2 Turbo (Q6 GGUF, `krea2_turbo-Q6_K`) | `krea` | `VAE (Anima + Krea 2 + PiD)` | `TE (Krea 2)` (Qwen3-VL-4B multimodal — **not** the text-only `Qwen3-4B`) |
+  | Krea 2 Turbo (Q6 GGUF, `krea2_turbo-Q6_K`) | `krea` | `VAE (Anima + Krea 2 + PiD)` | **`TE (Krea 2) heretic`** (2026-12-15: DreamFast `qwen3-vl-4b-heretic_int8`, ConvRot INT8, 4.8 GB, sha256 checked; replaced `TE (Krea 2) Engineer`, same-seed images near-identical). Must be Qwen3-VL-**4B** multimodal: Krea 2 code is 4B-only (`txtdim=2560`); not 8B, not text-only `Qwen3-4B`. Old `TE (Krea 2)` (official fp8) and `Engineer` kept on disk |
   > Chroma is *de-distilled* → use real **CFG 4–5** (not 1.0), ~30 steps. Klein/ERNIE/**Krea 2 Turbo** are
   > distilled → CFG 1, ~8 steps (**Krea 2 Raw** would need CFG 3–5, ~28 steps). Switching the **checkpoint**
   > dropdown does NOT change modules — switch the **UI Preset** dropdown, which auto-loads that preset's

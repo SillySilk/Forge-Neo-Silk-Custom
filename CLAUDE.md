@@ -1081,6 +1081,12 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes.
     - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
       MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
+37. Latest merge: **2026-12-17** (unattended dashboard run): upstream/neo, **1 commit, UNTAGGED**, `2.34-15` → **`2.34-16-g781a1939`**.
+    **Clean merge, zero conflicts**; only `extensions-builtin/extra-options-section/scripts/extra_options_section.py` changed
+    (title "Extra Options", no panel at all when no settings are picked, column slider max 10, help text). No ⚠ file touched;
+    canvas markers (1887 lines) and CUSTOM markers intact. No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
+      MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 
 ControlNet stays disabled: it cannot drive MOSS. thedeoxen's control LoRAs ("MOSS-Image Control" collection on HF,

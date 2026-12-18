@@ -1087,6 +1087,15 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     canvas markers (1887 lines) and CUSTOM markers intact. No dependency changes.
     - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
       MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
+38. Latest merge: **2026-12-18** (unattended dashboard run): upstream/neo, **2 commits, UNTAGGED**, `2.34-16` → **`2.34-18-g8bd95bb1`**.
+    **Clean merge, zero conflicts**; only `backend/attention.py` and `extensions-builtin/sd_forge_lora/ui_extra_networks_lora.py` changed.
+    Our `enable_gqa` fix, the LoRA folder picker, canvas markers (1887 lines) and all CUSTOM markers intact.
+    - **Upstream content:** `slice_attention_vae` no longer divides by zero when free memory reads 0; `lora_preset_filter` now compares
+      against the preset's arch instead of its name (fixes the mismatch noted in entry 33; the setting stays off here).
+    - No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
+      MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
+
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 
 ControlNet stays disabled: it cannot drive MOSS. thedeoxen's control LoRAs ("MOSS-Image Control" collection on HF,

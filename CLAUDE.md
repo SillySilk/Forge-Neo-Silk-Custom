@@ -1095,6 +1095,14 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes.
     - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
       MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
+39. Latest merge: **2026-12-20** (unattended dashboard run): upstream/neo, **1 commit, UNTAGGED**, `2.34-18` → **`2.34-19-g8b582a82`**.
+    **Clean merge, zero conflicts**; only `backend/args.py` and `backend/nn/anima.py` changed. No ⚠ file touched;
+    canvas markers (1887 lines) and CUSTOM markers intact.
+    - **Upstream content:** new opt-in launch flag `--ck-anima` (Anima's AdaLN via `ck.adaln`: faster, changes results; not
+      in our args); Anima block residual adds no longer cast gate/result to the residual dtype (`addcmul` handles mixed precision).
+    - No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
+      MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
 
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 

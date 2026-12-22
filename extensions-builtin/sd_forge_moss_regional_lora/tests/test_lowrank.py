@@ -11,6 +11,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib_moss_regional import lowrank  # noqa: E402
 
 
+class TestExtract(unittest.TestCase):
+    def test_other_adapter_shapes_are_not_lowrank(self):
+        # a LoKr adapter's weights: (w1, w2, alpha, w1_a, w1_b, w2_a, w2_b, t2, dora_scale)
+        lokr = (torch.randn(4, 4), torch.randn(8, 8), None, None, None, None, None, None, None)
+        self.assertIsNone(lowrank.extract_lowrank(lokr, 1.0))
+        plain = (torch.randn(12, 4), torch.randn(4, 16), 4.0, None, None, None)
+        self.assertEqual(lowrank.extract_lowrank(plain, 0.5).scale, 0.5)
+
+
 class TestSubtract(unittest.TestCase):
     def test_matches_masked_lora(self):
         torch.manual_seed(0)

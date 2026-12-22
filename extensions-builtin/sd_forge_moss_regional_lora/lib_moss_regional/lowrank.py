@@ -25,7 +25,10 @@ class LowRank:
 
 def extract_lowrank(weights, strength: float):
     """weights = (up, down, alpha, mid, dora_scale, reshape) as stored by Forge's LoRAAdapter.
-    Returns None for anything that is not a plain 2-D LoRA."""
+    Returns None for anything that is not a plain 2-D LoRA, such as a LoKr or LoHa adapter, whose
+    weights come in another shape: that layer stays global instead of failing the whole patch."""
+    if not isinstance(weights, (tuple, list)) or len(weights) != 6:
+        return None
     up, down, alpha, mid, dora_scale, reshape = weights
     if mid is not None or dora_scale is not None or reshape is not None:
         return None

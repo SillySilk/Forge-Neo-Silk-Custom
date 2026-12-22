@@ -22,7 +22,8 @@ favicon.svg                       the icon as a file (the script embeds its own 
 
 ## Changing it
 
-Edit the file, then hard-refresh the browser tab (**Ctrl+F5**). No restart needed.
+Edit the file, then click **Reload UI** at the bottom of the page. A browser refresh is not enough: the
+page names each file with a version stamp Forge works out when it loads, so the browser keeps its old copy.
 
 ## The painting
 
@@ -31,4 +32,4 @@ strip of the same picture with its empty sky widened.
 
 ## Turning it off
 
-Delete `user.css` and `javascript/thing-o-matic-neo.js`, then hard-refresh.
+Delete `user.css` and `javascript/thing-o-matic-neo.js`, then click **Reload UI**.

@@ -1,495 +1,263 @@
 /* ============================================================================
-   THING-O-MATIC NEO  ·  a drop-in reskin for Forge-Neo-Silk
-   "a neo-based custom Anima build — heretics only."
+   THING-O-MATIC  -  Forge Neo's skin: the painted family look shared with the
+   Dashboard (C:\AI\Apps\DESIGN.md). Night blue, sunset accents from the painting.
 
-   HOW TO USE
-     Drop this file as  user.css  in your Forge root folder
-     (same folder as webui.bat / style.css).  Forge auto-loads it after
-     style.css, so it wins. Restart the UI (a hard browser refresh, Ctrl+F5).
-
-   WHAT IT DOES
-     Recolors the whole UI to the Thing-o-Matic speakeasy palette
-     (ink-black rooms, a single gold bulb, burnt-red ember accents),
-     swaps in the brand fonts, lays down a faint grain + spotlight texture,
-     and injects two bits of hero art (a branded header banner and a
-     "pull the lever" placeholder in the empty output). NO layout changes.
-
-   TO REVERT: delete this file and hard-refresh.
+   Forge loads this file after style.css and every extension's style.css.
+   Partners: javascript/thing-o-matic-neo.js (tab title, favicon, line icons) and
+   html/thing-o-matic/ (painting and fonts, served locally).
+   To turn it off: see docs/thing-o-matic-neo-theme.md.
    ============================================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Permanent+Marker&family=Pirata+One&family=Special+Elite&display=swap');
+@font-face { font-family: "Averia Serif Libre"; font-weight: 700; font-display: swap; src: url("file=html/thing-o-matic/averia-serif-libre-700-latin.woff2") format("woff2"); }
+@font-face {
+  font-family: "Figtree"; font-weight: 400 700; font-display: swap; src: url("file=html/thing-o-matic/figtree-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Figtree"; font-weight: 400 700; font-display: swap; src: url("file=html/thing-o-matic/figtree-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
-/* ----------------------------------------------------------------------------
-   1. PALETTE + BRAND TOKENS  (override Gradio's theme variables)
-   ---------------------------------------------------------------------------- */
-:root,
-.dark,
-.gradio-container,
-.dark .gradio-container {
-  /* ---- Thing-o-Matic raw scale (for our own rules) ---- */
-  --tom-ink-900: #0a0a0c;
-  --tom-ink-800: #101013;
-  --tom-ink-700: #17171b;
-  --tom-ink-600: #202025;
-  --tom-charcoal: #26252b;
-  --tom-soot: #34323a;
-  --tom-midnight-900: #080e1c;
-  --tom-midnight-800: #0c1530;
-  --tom-midnight-700: #122146;
-  --tom-gold-300: #ffe085;   /* hot filament — reserved for glows only */
-  --tom-gold-400: #dcac2e;   /* deep golden — main accent text (was lemony #f4d160) */
-  --tom-gold-500: #caa02e;   /* primary metallic old-gold (deepened) */
-  --tom-gold-600: #b9861f;   /* bronzed */
-  --tom-gold-700: #8a5a12;
-  --tom-ember-300: #d9613f;
-  --tom-ember-400: #c14529;
-  --tom-ember-500: #a8311e;
-  --tom-ember-600: #842316;
-  --tom-parch-100: #f1ead8;
-  --tom-parch-200: #e9e0cc;
-  --tom-parch-300: #cfc4a6;
-  --tom-parch-400: #a89c7e;
-  --tom-parch-500: #7d735c;
+/* ---- 1. Colours: feed Gradio's own variables, for its light and dark modes alike ---- */
+:root, .dark, .gradio-container, .dark .gradio-container {
+  --tom-deep: #10233a;
+  --tom-raised: #1a3453;
+  --tom-hover: #28496f;
+  --tom-panel: #16304d;
+  --tom-line: #2c4b6e;
+  --tom-field-line: #4f6f95;
+  --tom-ink: #0b1b2e;
+  --tom-cream: #fff3e2;
+  --tom-quiet: #c3cedb;
+  --tom-peach: #ffb27a;
+  --tom-red: #c9321f;
+  --tom-red-hover: #d63c28;
+  --tom-error: #5a2320;
+  --tom-rose: #ffab9c;
+  --tom-teal: #46b0b8;
+  --tom-title: "Averia Serif Libre", Georgia, serif;
 
-  /* textures */
-  --tom-grain:
-    repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 4px);
-  --tom-spotlight:
-    radial-gradient(120% 80% at 50% -8%, rgba(230,178,44,0.10), transparent 55%),
-    radial-gradient(140% 130% at 50% 120%, rgba(8,14,28,0.55), rgba(10,10,12,0.0) 70%);
-  --tom-rule-gold: linear-gradient(90deg, transparent, #8a5a12 12%, #d4972b 50%, #8a5a12 88%, transparent);
-  --tom-glow-gold: 0 0 0 1px rgba(230,178,44,0.30), 0 0 22px rgba(230,178,44,0.22);
-  --tom-glow-ember: 0 0 0 1px rgba(230,178,44,0.35), 0 0 26px rgba(168,49,30,0.55);
+  --neutral-50: #fff3e2;  --neutral-100: #e6e4e0; --neutral-200: #c3cedb; --neutral-300: #a9b8c9;
+  --neutral-400: #8ba0b8; --neutral-500: #4f6f95; --neutral-600: #28496f; --neutral-700: #1a3453;
+  --neutral-800: #16304d; --neutral-900: #10233a; --neutral-950: #0b1b2e;
+  --primary-50: #fff3e2;  --primary-100: #ffe0c6; --primary-200: #ffcda6; --primary-300: #ffbf90;
+  --primary-400: #ffb27a; --primary-500: #ffb27a; --primary-600: #e8935a; --primary-700: #a85f33;
+  --primary-800: #6b3d22; --primary-900: #452818; --primary-950: #2b1a11;
+  --secondary-300: #8fd3d8; --secondary-400: #6dc1c7; --secondary-500: #46b0b8; --secondary-600: #358187; --secondary-700: #24585c;
 
-  /* ---- neutral ramp -> ink (backgrounds get darker as number climbs) ---- */
-  --neutral-50:  #f1ead8;
-  --neutral-100: #e9e0cc;
-  --neutral-200: #cfc4a6;
-  --neutral-300: #a89c7e;
-  --neutral-400: #7d735c;
-  --neutral-500: #34323a;
-  --neutral-600: #26252b;
-  --neutral-700: #17171b;
-  --neutral-800: #101013;
-  --neutral-900: #0a0a0c;
-  --neutral-950: #060608;
-
-  /* ---- primary ramp -> gold (sliders, focus, accents Gradio derives) ---- */
-  --primary-50:  #fff7e0;
-  --primary-100: #ffe085;
-  --primary-200: #dcac2e;
-  --primary-300: #dcac2e;
-  --primary-400: #caa02e;
-  --primary-500: #caa02e;
-  --primary-600: #b9861f;
-  --primary-700: #8a5a12;
-  --primary-800: #5e3a0a;
-  --primary-900: #3a2607;
-  --primary-950: #241800;
-
-  /* ---- secondary ramp -> ember ---- */
-  --secondary-300: #d9613f;
-  --secondary-400: #c14529;
-  --secondary-500: #a8311e;
-  --secondary-600: #842316;
-  --secondary-700: #5e160d;
-
-  /* ---- semantic surfaces / text ---- */
-  --body-background-fill: var(--tom-ink-900);
-  --background-fill-primary: var(--tom-ink-800);
-  --background-fill-secondary: var(--tom-midnight-800);
-  --panel-background-fill: rgba(12,21,48,0.28);
+  --body-background-fill: var(--tom-deep);
+  --background-fill-primary: var(--tom-deep);
+  --background-fill-secondary: var(--tom-panel);
+  --panel-background-fill: var(--tom-panel);
   --block-background-fill: transparent;
-  --block-label-background-fill: transparent;
+  --block-label-background-fill: var(--tom-raised);
+  --border-color-primary: var(--tom-line);
+  --border-color-accent: var(--tom-peach);
+  --block-border-color: var(--tom-line);
+  --block-label-border-color: transparent;
+  --panel-border-color: var(--tom-line);
 
-  --border-color-primary: var(--tom-soot);
-  --border-color-accent: var(--tom-gold-700);
-  --block-border-color: var(--tom-soot);
-  --input-border-color: var(--tom-soot);
-  --input-border-color-focus: var(--tom-gold-500);
-  --input-background-fill: var(--tom-ink-800);
-  --input-background-fill-focus: #12121a;
+  --input-background-fill: var(--tom-panel);
+  --input-background-fill-focus: var(--tom-panel);
+  --input-border-color: var(--tom-field-line);
+  --input-border-color-hover: #6d8aab;
+  --input-border-color-focus: var(--tom-peach);
+  --input-placeholder-color: #a9b8c9;
+  --input-shadow: none;
+  --input-shadow-focus: 0 0 0 2px var(--tom-peach);
+  --shadow-drop: none;
+  --shadow-inset: none;
+  --block-shadow: none;
 
-  --body-text-color: var(--tom-parch-200);
-  --body-text-color-subdued: var(--tom-parch-400);
-  --block-title-text-color: var(--tom-gold-400);
-  --block-label-text-color: var(--tom-parch-300);
-  --link-text-color: var(--tom-gold-400);
-  --link-text-color-hover: var(--tom-gold-300);
-  --input-placeholder-color: var(--tom-parch-500);
+  --body-text-color: var(--tom-cream);
+  --body-text-color-subdued: var(--tom-quiet);
+  --block-title-text-color: var(--tom-cream);
+  --block-label-text-color: var(--tom-cream);
+  --block-info-text-color: var(--tom-quiet);
+  --block-title-text-weight: 600;
+  --link-text-color: var(--tom-peach);
+  --link-text-color-hover: #ffcda6;
+  --link-text-color-active: var(--tom-peach);
+  --link-text-color-visited: var(--tom-peach);
 
-  --color-accent: var(--tom-gold-500);
-  --color-accent-soft: rgba(230,178,44,0.14);
-  --slider-color: var(--tom-gold-500);
+  --color-accent: var(--tom-peach);
+  --color-accent-soft: rgb(255 178 122 / .16);
+  --slider-color: var(--tom-peach);
+  --loader-color: var(--tom-peach);
+  --stat-background-fill: var(--tom-hover);
+  --table-even-background-fill: var(--tom-deep);
+  --table-odd-background-fill: var(--tom-panel);
+  --table-row-focus: var(--tom-hover);
+  --table-border-color: var(--tom-line);
+  --code-background-fill: var(--tom-raised);
+  --error-background-fill: var(--tom-error);
+  --error-border-color: var(--tom-rose);
+  --error-text-color: #ffe3dc;
 
-  /* ---- buttons ---- */
-  --button-primary-background-fill: linear-gradient(180deg, #e6c24d 0%, #caa02e 58%, #a9781c 100%);
-  --button-primary-background-fill-hover: linear-gradient(180deg, #f4d160 0%, #dcac2e 58%, #b9861f 100%);
-  --button-primary-text-color: var(--tom-ink-900);
-  --button-primary-border-color: var(--tom-gold-700);
-  --button-secondary-background-fill: var(--tom-charcoal);
-  --button-secondary-background-fill-hover: #302e37;
-  --button-secondary-text-color: var(--tom-parch-200);
-  --button-secondary-border-color: var(--tom-soot);
+  --button-primary-background-fill: var(--tom-red);
+  --button-primary-background-fill-hover: var(--tom-red-hover);
+  --button-primary-text-color: #fff;
+  --button-primary-text-color-hover: #fff;
+  --button-primary-border-color: transparent;
+  --button-primary-border-color-hover: transparent;
+  --button-secondary-background-fill: var(--tom-hover);
+  --button-secondary-background-fill-hover: #355b87;
+  --button-secondary-text-color: var(--tom-cream);
+  --button-secondary-text-color-hover: var(--tom-cream);
+  --button-secondary-border-color: transparent;
+  --button-secondary-border-color-hover: transparent;
+  --button-cancel-background-fill: var(--tom-error);
+  --button-cancel-background-fill-hover: #6e2c28;
+  --button-cancel-text-color: #ffe3dc;
+  --button-cancel-border-color: transparent;
+  --button-shadow: none;
+  --button-shadow-hover: none;
+  --button-shadow-active: none;
 
-  /* ---- checkbox / radio ---- */
-  --checkbox-background-color: var(--tom-ink-700);
-  --checkbox-background-color-selected: var(--tom-gold-500);
-  --checkbox-border-color: var(--tom-soot);
-  --checkbox-border-color-selected: var(--tom-gold-600);
-  --checkbox-border-color-focus: var(--tom-gold-500);
-  --checkbox-label-background-fill: var(--tom-ink-700);
-  --checkbox-label-background-fill-selected: var(--tom-charcoal);
+  --checkbox-background-color: var(--tom-panel);
+  --checkbox-background-color-hover: var(--tom-raised);
+  --checkbox-background-color-focus: var(--tom-panel);
+  --checkbox-background-color-selected: var(--tom-peach);
+  --checkbox-border-color: #6d8aab;
+  --checkbox-border-color-hover: var(--tom-quiet);
+  --checkbox-border-color-focus: var(--tom-peach);
+  --checkbox-border-color-selected: var(--tom-peach);
+  --checkbox-label-background-fill: var(--tom-raised);
+  --checkbox-label-background-fill-hover: var(--tom-hover);
+  --checkbox-label-background-fill-selected: var(--tom-hover);
+  --checkbox-label-text-color: var(--tom-cream);
+  --checkbox-label-text-color-selected: var(--tom-cream);
+  --checkbox-label-border-color: transparent;
+  --checkbox-label-shadow: none;
+  --checkbox-shadow: none;
 
-  /* ---- fonts ---- */
-  --font: 'Crimson Pro', Georgia, 'Times New Roman', serif;
-  --font-mono: 'Special Elite', ui-monospace, 'Courier New', monospace;
-
+  --font: "Figtree", sans-serif;
   color-scheme: dark;
 }
 
-/* ----------------------------------------------------------------------------
-   2. THE ROOMS  (backgrounds + grain + spotlight, no layout impact)
-   ---------------------------------------------------------------------------- */
-html { background-color: var(--tom-ink-900) !important; }
+html, body { background: var(--tom-deep) !important; }
+body { overflow-x: clip; }
+.gradio-container { background: transparent !important; color: var(--tom-cream); font-family: var(--font) !important; }
+.gradio-container :is(input, textarea, select, button) { font-family: inherit; }
+::selection { background: var(--tom-peach); color: var(--tom-ink); }
+* { scrollbar-color: #4f6f95 transparent; }
+.gradio-container :is(button, a, input[type="checkbox"], input[type="radio"], input[type="range"]):focus-visible {
+  outline: 3px solid var(--tom-peach) !important; outline-offset: 2px;
+}
+a, .gradio-container .prose a { color: var(--tom-peach) !important; }
+a:hover, .gradio-container .prose a:hover { color: #ffcda6 !important; }
 
-body {
-  background-color: var(--tom-ink-900) !important;
-  background-image: var(--tom-spotlight), var(--tom-grain) !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat, repeat !important;
-}
-
-.gradio-container {
-  background: transparent !important;
-  color: var(--tom-parch-200);
-}
-
-/* ----------------------------------------------------------------------------
-   3. FONTS  (blackletter headers, typewriter labels/buttons, legible body)
-   ---------------------------------------------------------------------------- */
-.gradio-container,
-.gradio-container input,
-.gradio-container textarea,
-.gradio-container select {
-  font-family: 'Crimson Pro', Georgia, serif;
-}
-
-/* prompt + generation info stay in the legible serif */
-.prompt textarea,
-textarea[data-testid="textbox"],
-.html-log,
-.infotext,
-.performance,
-.comments { font-family: 'Crimson Pro', Georgia, serif !important; }
-
-/* typewriter for labels, buttons, meta, values, dropdown items */
-.gradio-button,
-button.custom-button,
-.tab-nav button,
-span[data-testid="block-info"],
-.block-title,
-label span,
-.gradio-slider input[type="number"],
-.gradio-dropdown .wrap-inner,
-.gradio-dropdown ul.options li,
-.gradio-checkbox label span,
-.gradio-radio label span,
-.gradio-accordion .label-wrap span,
-.settings-category,
-#settings .tab-nav button,
-.extra-network-control small,
-.token-counter,
-#footer {
-  font-family: 'Special Elite', ui-monospace, 'Courier New', monospace !important;
-}
-
-/* blackletter shout: top-level tabs, section headers, accordion titles */
-div#tabs > .tab-nav button,
-.accordions > .input-accordion .label-wrap span,
-div.gradio-accordion > .label-wrap span {
-  font-family: 'Pirata One', 'Special Elite', serif !important;
-  letter-spacing: 0.02em;
-  font-size: 1.12em;
-}
-
-/* ----------------------------------------------------------------------------
-   4. TABS  (gold selected state, ember-lit underline)
-   ---------------------------------------------------------------------------- */
-.tab-nav {
-  border-bottom: 1px solid var(--tom-soot) !important;
-}
-.tab-nav button {
-  color: var(--tom-parch-400) !important;
-  border: none !important;
-  transition: color 120ms ease, text-shadow 120ms ease;
-}
-.tab-nav button:hover { color: var(--tom-gold-400) !important; }
-.tab-nav button.selected {
-  color: var(--tom-gold-400) !important;
-  border-bottom: 2px solid var(--tom-gold-500) !important;
-  text-shadow: 0 0 14px rgba(230,178,44,0.35);
-}
-
-/* ----------------------------------------------------------------------------
-   5. INPUTS · DROPDOWNS · SLIDERS
-   ---------------------------------------------------------------------------- */
-input, textarea, select,
-.gradio-dropdown .wrap-inner,
-.gradio-textbox textarea,
-.gradio-number input {
-  background: var(--tom-ink-800) !important;
-  color: var(--tom-parch-200) !important;
-  border-color: var(--tom-soot) !important;
-}
-input:focus, textarea:focus,
-.gradio-dropdown .wrap-inner:focus-within,
-.gradio-textbox textarea:focus {
-  border-color: var(--tom-gold-500) !important;
-  box-shadow: 0 0 0 1px rgba(230,178,44,0.30), 0 0 14px rgba(230,178,44,0.14) !important;
-}
-
-.gradio-dropdown ul.options {
-  background: var(--tom-ink-800) !important;
-  border: 1px solid var(--tom-soot) !important;
-}
-.gradio-dropdown ul.options li.item:hover,
-.gradio-dropdown ul.options li.item.selected {
-  background-color: var(--tom-charcoal) !important;
-  color: var(--tom-gold-400) !important;
-}
-
-/* range track + thumb -> gold filament */
-input[type="range"] { accent-color: var(--tom-gold-500); }
-input[type="range"]::-webkit-slider-thumb { background: var(--tom-gold-400) !important; }
-input[type="range"]::-moz-range-thumb { background: var(--tom-gold-400) !important; border: none; }
-
-/* number pills next to sliders */
-.gradio-slider input[type="number"] {
-  background: var(--tom-ink-700) !important;
-  border: 1px solid var(--tom-soot) !important;
-  color: var(--tom-gold-300) !important;
-}
-
-/* token counter chip */
-.block.token-counter span {
-  background: var(--tom-ink-800) !important;
-  border: 1px solid var(--tom-gold-700) !important;
-  color: var(--tom-gold-300) !important;
-  box-shadow: none !important;
-}
-
-/* ----------------------------------------------------------------------------
-   6. ACCORDIONS + CARDS  ("lit" gold top hairline, inky panels)
-   ---------------------------------------------------------------------------- */
-div.block.gradio-accordion {
-  background: linear-gradient(180deg, rgba(38,37,43,0.55), rgba(16,16,19,0.55)) !important;
-  border: 1px solid var(--tom-soot) !important;
-  box-shadow: inset 0 1px 0 rgba(230,178,44,0.14), 0 2px 10px rgba(0,0,0,0.5) !important;
-}
-.gradio-accordion .label-wrap span { color: var(--tom-gold-400) !important; }
-
-.block.gradio-gallery,
-.gradio-image, .gradio-gallery {
-  background: rgba(8,8,10,0.6) !important;
-  border-color: var(--tom-soot) !important;
-}
-
-/* section header rule under group titles */
-.block-title, span[data-testid="block-info"] {
-  color: var(--tom-gold-400) !important;
-}
-
-/* ----------------------------------------------------------------------------
-   7. BUTTONS  (Generate = gold bulb, ember glow on hover)
-   ---------------------------------------------------------------------------- */
-.gradio-button.primary,
-#txt2img_generate, #img2img_generate {
-  background: var(--button-primary-background-fill) !important;
-  color: var(--tom-ink-900) !important;
-  border: 1px solid var(--tom-gold-700) !important;
-  font-family: 'Special Elite', monospace !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.28);
-  transition: box-shadow 160ms ease, filter 160ms ease;
-}
-.gradio-button.primary:hover,
-#txt2img_generate:hover, #img2img_generate:hover {
-  filter: brightness(1.05);
-  box-shadow: var(--tom-glow-ember) !important;
-}
-.gradio-button.primary:active,
-#txt2img_generate:active, #img2img_generate:active {
-  transform: translateY(1px) scale(0.995);
-}
-
-.gradio-button.secondary, button.custom-button, .gradio-button.tool {
-  background: var(--tom-charcoal) !important;
-  color: var(--tom-parch-200) !important;
-  border: 1px solid var(--tom-soot) !important;
-}
-.gradio-button.secondary:hover, .gradio-button.tool:hover {
-  color: var(--tom-gold-400) !important;
-  border-color: var(--tom-gold-700) !important;
-  background: #302e37 !important;
-}
-
-/* skip / interrupt buttons (style.css hardcodes a pale blue) */
-.gradio-button.generate-box-skip,
-.gradio-button.generate-box-interrupt,
-.gradio-button.generate-box-interrupting {
-  background: var(--tom-ember-600) !important;
-  color: var(--tom-parch-100) !important;
-}
-.gradio-button.generate-box-skip:hover,
-.gradio-button.generate-box-interrupt:hover,
-.gradio-button.generate-box-interrupting:hover {
-  background: var(--tom-ember-500) !important;
-}
-
-/* ----------------------------------------------------------------------------
-   8. PROGRESS + LIVE PREVIEW  (style.css hardcodes blue)
-   ---------------------------------------------------------------------------- */
-.progressDiv, .dark .progressDiv { background: var(--tom-charcoal) !important; }
-.progressDiv .progress {
-  background: linear-gradient(90deg, #8a5a12, #d4af37) !important;
-  color: var(--tom-ink-900) !important;
-}
-
-/* checkbox tick */
-input[type="checkbox"]:checked {
-  background-color: var(--tom-gold-500) !important;
-  border-color: var(--tom-gold-600) !important;
-}
-
-/* radio buttons — a flicker of fire in the selected dot.
-   Native dark radios punch a near-invisible dot; we draw our own lit ember
-   (gold core -> burnt-red edge) with a glow. Same size, no layout shift. */
-.gradio-radio input[type="radio"],
-input[type="radio"] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 1.05em;
-  height: 1.05em;
-  border-radius: 50% !important;
-  border: 1.5px solid var(--tom-soot) !important;
-  background: var(--tom-ink-800) !important;
-  position: relative;
-  cursor: pointer;
-  vertical-align: middle;
-  transition: border-color 120ms ease, box-shadow 160ms ease;
-}
-.gradio-radio input[type="radio"]:hover,
-input[type="radio"]:hover { border-color: var(--tom-gold-700) !important; }
-
-.gradio-radio input[type="radio"]:checked,
-input[type="radio"]:checked {
-  border-color: var(--tom-gold-600) !important;
-  box-shadow: 0 0 8px rgba(230,178,44,0.35) !important;
-}
-.gradio-radio input[type="radio"]:checked::after,
-input[type="radio"]:checked::after {
-  content: "";
-  position: absolute;
-  inset: 20%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 32%, #ffe9a8 0%, #f4d160 34%, #d97a1f 66%, #a8311e 100%);
-  box-shadow: 0 0 6px rgba(242,203,91,0.75), 0 0 4px rgba(168,49,30,0.85);
-}
-
-/* ----------------------------------------------------------------------------
-   9. HERO ART #1 — BRANDED HEADER BANNER  (wordmark + oracle bulb ◎)
-   Injected in the reserved margin above the top selector row. No reflow of
-   the app's own content; purely a top band.
-   ---------------------------------------------------------------------------- */
+/* ---- 2. The painting, across the top; model choices sit under it ---- */
 #quicksettings {
-  position: relative;
-  margin-top: 104px !important;
-  padding-top: 6px;
+  position: relative; z-index: 200; margin-top: 128px !important;   /* above the prompt's token counters, so open menus cover them */
+  flex-flow: row wrap !important; align-items: end; gap: 12px 14px !important;
 }
-#quicksettings::before {           /* wordmark line */
-  content: "\25CE  Thing-o-Matic Neo";
-  position: absolute;
-  left: 0; right: 0; top: -98px;
-  height: 62px;
-  display: flex; align-items: flex-end; justify-content: center;
-  gap: 0.4em;
-  font-family: 'Pirata One', serif;
-  font-size: 40px;
-  line-height: 1;
-  color: var(--tom-gold-500);
-  text-shadow: 0 0 26px rgba(230,178,44,0.35), 0 2px 0 rgba(0,0,0,0.6);
-  letter-spacing: 0.01em;
-  pointer-events: none;
-  background:
-    radial-gradient(120% 180% at 50% -40%, rgba(230,178,44,0.12), transparent 60%);
+#quicksettings::before {
+  content: ""; position: absolute; z-index: -1; left: calc(50% - 50vw); width: 100vw; top: -144px; height: 128px;
+  background: #46b0b8 url("file=html/thing-o-matic/picture-forge-banner.webp") 100% 50% / max(100vw, 2353px) auto no-repeat;
 }
-#quicksettings::after {            /* tagline + gold rule */
-  content: "A NEO-BASED CUSTOM ANIMA BUILD  \00B7  HERETICS ONLY";
-  position: absolute;
-  left: 0; right: 0; top: -32px;
-  text-align: center;
-  font-family: 'Special Elite', monospace;
-  font-size: 11px;
-  letter-spacing: 0.42em;
-  color: var(--tom-parch-400);
-  pointer-events: none;
-  padding-bottom: 12px;
-  border-bottom: 1px solid transparent;
-  border-image: var(--tom-rule-gold) 1;
+#quicksettings::after {
+  content: "Forge Neo"; position: absolute; left: 0; top: -112px; pointer-events: none;
+  font: 700 clamp(38px, 3.6vw, 58px)/1.1 var(--tom-title); letter-spacing: -.02em; color: var(--tom-ink);
 }
+#quicksettings > .gradio-row { display: contents !important; }
+#quicksettings .gradio-checkbox { margin: 0 6px 9px 0 !important; }
 
-/* ----------------------------------------------------------------------------
-   10. HERO ART #2 — "PULL THE LEVER" placeholder in the empty output
-   Only shows while the gallery is empty (the .empty node disappears once an
-   image lands), so it never covers results.
-   ---------------------------------------------------------------------------- */
-#txt2img_gallery .empty,
-#img2img_gallery .empty,
-#txt2img_gallery .wrap.default,
-#img2img_gallery .wrap.default {
-  position: relative;
-  background:
-    radial-gradient(90% 70% at 50% 8%, rgba(230,178,44,0.09), transparent 60%),
-    radial-gradient(120% 120% at 50% 120%, rgba(8,14,28,0.6), transparent 70%) !important;
+/* ---- 3. Tabs ---- */
+.tab-nav { border-bottom: 0 !important; gap: 4px; }
+.gradio-tabs > .tab-nav button {
+  border: 0 !important; border-radius: 8px !important; padding: 8px 14px; margin: 0;
+  color: var(--tom-cream) !important; background: transparent; font-weight: 600; transition: background-color .15s;
 }
-#txt2img_gallery .empty > svg,
-#img2img_gallery .empty > svg { opacity: 0.16; color: var(--tom-gold-500); }
+.gradio-tabs > .tab-nav button:hover { background: var(--tom-raised); }
+.gradio-tabs > .tab-nav button.selected { background: var(--tom-hover) !important; }
+#tabs > .tab-nav { padding: 4px 0 6px; gap: 2px; }
+#tabs > .tab-nav button { padding: 8px 11px; font-size: 15px; }
+#tabs > .tab-nav button.selected { background: var(--tom-peach) !important; color: var(--tom-ink) !important; }
+.gradio-tabs > .gradio-tabitem { border: 0 !important; padding-inline: 0 !important; }
 
-#txt2img_gallery .empty::after,
-#img2img_gallery .empty::after {
-  content: "\25CE\A Pull the lever\A Feed the machine a question — it dispenses a thing.\A Tell no one.";
-  white-space: pre-wrap;
-  display: block;
-  margin-top: 0.6em;
-  text-align: center;
-  font-family: 'Pirata One', serif;
-  font-size: 26px;
-  line-height: 1.35;
-  color: var(--tom-gold-500);
-  text-shadow: 0 0 24px rgba(230,178,44,0.28);
-  max-width: 26ch;
+/* ---- 4. Fields ---- */
+.gradio-dropdown .wrap-inner input, .gradio-dropdown .secondary-wrap input { background: transparent !important; }
+.gradio-dropdown ul.options {
+  background: var(--tom-raised) !important; border: 1px solid var(--tom-field-line) !important; border-radius: 8px;
+  box-shadow: 0 14px 34px rgb(4 12 22 / .55) !important; color: var(--tom-cream);
 }
+.gradio-dropdown ul.options li.item:hover, .gradio-dropdown ul.options li.item.active { background: var(--tom-hover) !important; }
+.gradio-dropdown ul.options li.item.selected { background: var(--tom-hover) !important; color: var(--tom-peach) !important; }
+.gradio-dropdown .token { background: var(--tom-hover) !important; border-color: transparent !important; color: var(--tom-cream) !important; border-radius: 6px !important; }
 
-/* ----------------------------------------------------------------------------
-   11. FOOTER + LINKS + MISC
-   ---------------------------------------------------------------------------- */
-a, .gradio-container .prose a { color: var(--tom-gold-400) !important; }
-a:hover { color: var(--tom-gold-300) !important; }
+.gradio-slider input[type="range"] { background-color: var(--tom-hover) !important; accent-color: var(--tom-peach); }
+input[type="range"]::-webkit-slider-thumb { background: var(--tom-peach) !important; border: 0 !important; box-shadow: none !important; }
+input[type="range"]::-moz-range-thumb { background: var(--tom-peach) !important; border: 0; }
+.gradio-slider input[type="number"] { font-variant-numeric: tabular-nums; font-weight: 600; }
 
-#footer, #footer .versions {
-  color: var(--tom-parch-500) !important;
+input[type="checkbox"]:checked { background-color: var(--tom-peach) !important; border-color: var(--tom-peach) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.4l3 3 5.8-6.4' fill='none' stroke='%230b1b2e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; }
+.gradio-radio input[type="radio"]:checked { background: radial-gradient(circle, var(--tom-ink) 0 32%, var(--tom-peach) 36%) !important; border-color: var(--tom-peach) !important; }
+
+.block.token-counter span {
+  background: var(--tom-hover) !important; border: 0 !important; box-shadow: none !important; border-radius: 6px;
+  color: var(--tom-cream) !important; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
-#footer a { color: var(--tom-gold-700) !important; }
+.block.token-counter.error span { background: var(--tom-error) !important; color: #ffe3dc !important; }
 
-/* scrollbars in the speakeasy */
-* { scrollbar-color: var(--tom-gold-700) transparent; }
-::-webkit-scrollbar-thumb { background: var(--tom-gold-700); border-radius: 8px; }
-::-webkit-scrollbar { width: 12px; height: 12px; }
-::-webkit-scrollbar-track { background: transparent; }
+/* ---- 5. Folding sections ---- */
+div.block.gradio-accordion { background: var(--tom-panel) !important; border: 0 !important; border-radius: 10px !important; padding: 10px 12px; }
+div.block.gradio-accordion div.block.gradio-accordion { background: var(--tom-raised) !important; }
+div.block.gradio-accordion :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, .gradio-dropdown > .container > .wrap) { background-color: var(--tom-deep) !important; }
+div.block.gradio-accordion .gradio-dropdown .wrap-inner input { background: transparent !important; }
+.gradio-accordion > .label-wrap { font-weight: 600; color: var(--tom-cream); }
+.gradio-group, .gradio-group > .styler { background: transparent !important; }
 
-/* selection */
-::selection { background: rgba(168,49,30,0.45); color: var(--tom-parch-100); }
+/* ---- 6. Buttons: one red action, everything else blue ---- */
+.gradio-button, button.custom-button { border: 0 !important; border-radius: 8px !important; font-weight: 600 !important; transition: background-color .15s; }
+#txt2img_generate, #img2img_generate { font-size: 20px; font-weight: 700 !important; }
+.gradio-button:is(.generate-box-skip, .generate-box-interrupt, .generate-box-interrupting) { background: var(--tom-hover) !important; color: var(--tom-cream) !important; }
+.gradio-button:is(.generate-box-skip, .generate-box-interrupt, .generate-box-interrupting):hover { background: #355b87 !important; }
+[id$="_generate_box"]:has(.generate-box-interrupt[style*="block"]) > [id$="_generate"] { background: var(--tom-hover) !important; }   /* it shows through between Interrupt and Skip */
+.gradio-button.secondary-down { background: var(--tom-peach) !important; color: var(--tom-ink) !important; box-shadow: none !important; }
+
+/* line icons in place of emoji; the script marks the buttons and supplies --tom-icon */
+.gradio-container button[data-tom-icon] { font-size: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+.gradio-container .gradio-button[data-tom-icon] { width: 36px !important; min-width: 36px !important; max-width: 36px; height: 38px; padding: 0 !important; }
+.gradio-container button[data-tom-icon]::before {
+  content: ""; flex: none; width: 19px; height: 19px; background: currentColor;
+  -webkit-mask: var(--tom-icon) center / contain no-repeat; mask: var(--tom-icon) center / contain no-repeat;
+}
+.gradio-container button.hidden[data-tom-icon], .gradio-container button.hide[data-tom-icon] { display: none; }
+
+/* ---- 7. Results: the whole painting waits where the picture will land ---- */
+.block.gradio-gallery, .gradio-image { background: var(--tom-ink) !important; border: 0 !important; border-radius: 10px !important; }
+#txt2img_gallery .empty, #img2img_gallery .empty {
+  position: relative; border-radius: 10px;
+  background: linear-gradient(rgb(12 33 64 / .5), rgb(12 33 64 / .5)), url("file=html/thing-o-matic/picture-forge.webp") 62% 50% / cover !important;
+}
+#txt2img_gallery .empty > *, #img2img_gallery .empty > * { display: none; }
+#txt2img_gallery .empty::after, #img2img_gallery .empty::after {
+  content: "Your picture will appear here"; position: absolute; left: 24px; bottom: 20px; right: 24px;
+  font: 700 26px/1.15 var(--tom-title); color: var(--tom-cream);
+}
+.progressDiv, .dark .progressDiv { background: var(--tom-raised) !important; border-radius: 8px !important; overflow: hidden; }
+.progressDiv .progress { background: var(--tom-peach) !important; color: var(--tom-ink) !important; font-weight: 600; border-radius: 8px !important; }
+.html-log .performance { color: var(--tom-quiet); }
+
+/* the drawing canvas: a dark checkerboard, so it doesn't glare */
+.forge-image-container:not(.plain) { background-color: #1a3453 !important; background-image: conic-gradient(#16304d 25%, transparent 0 50%, #16304d 0 75%, transparent 0) !important; background-position: 0 0 !important; background-size: 20px 20px !important; }
+input:is([type="checkbox"], [type="range"]) { accent-color: var(--tom-peach); }
+
+#tabs .block p > a.ad-guide-open.ad-guide-open { color: var(--tom-peach) !important; }
+
+/* ---- 8. Model and LoRA cards, settings, footer ---- */
+.extra-network-cards .card { border-radius: 10px; border: 0; box-shadow: none; }
+.extra-network-cards .card:hover { box-shadow: 0 0 0 3px var(--tom-peach); }
+#settings > .tab-nav button { text-align: left; padding: 7px 12px; }
+.settings-category { font-weight: 700; color: var(--tom-quiet); text-decoration: none; }
+#footer, #footer .versions { color: var(--tom-quiet) !important; font-size: 14px; }
+
+@media (max-width: 700px) {
+  #quicksettings::before { background-position: calc(100% + 420px) 50%; }   /* open sky behind the name */
+  #quicksettings::after { top: -100px; }
+  #setting_sd_modules { flex: 1 1 100% !important; }
+  #setting_sd_modules.block :is(div.wrap, div.wrap-inner) { height: auto !important; max-height: none !important; flex-wrap: wrap !important; }
+  #quicksettings > .gradio-row > .block.gradio-dropdown { flex: 1 1 100% !important; }
+}

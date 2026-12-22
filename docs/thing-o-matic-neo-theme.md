@@ -1,46 +1,34 @@
-# Thing-o-Matic Neo — Forge reskin
+# Thing-o-Matic skin for Forge Neo
 
-A drop-in speakeasy reskin for **Forge-Neo-Silk** (sd-webui-forge-classic).
-Ink-black rooms, a single gold bulb, ember accents, brand fonts, subtle
-grain + spotlight texture, a branded header banner, a "pull the lever"
-placeholder in the empty output, plus a matching tab title and favicon.
-Accents run on a hand-tuned deep **old-gold** palette, and selected radio
-buttons glow as lit **ember dots** (gold core → burnt-red edge).
+The painted family look shared with the Dashboard and the other apps: night blue, sunset accents,
+one red button, and a painting of a furnace pouring colour into a canvas. It replaced the
+black-and-gold speakeasy skin on 2026-12-22. The rules behind the look are in `C:\AI\Apps\DESIGN.md`.
 
-**No layout changes. No Python edits. Fully reversible.**
+No Python is changed and no controls are moved, so upstream merges don't touch it.
 
----
-
-## Where the theme lives
-
-The theme is **active in this repo** and consists of exactly three files at
-their live locations (there is no separate "package" copy — these ARE the
-source of truth; the old duplicated `thing-o-matic-neo-theme/` folder was
-removed 2026-07-02):
+## Where it lives
 
 ```
-user.css                          Forge root (loaded after style.css)
-favicon.svg                       Forge root (optional; the .js already embeds the icon)
-javascript/thing-o-matic-neo.js   sets tab title + favicon (all .js in javascript/ auto-load)
+user.css                          colours, type, banner, tabs (loaded after every other stylesheet)
+javascript/thing-o-matic-neo.js   browser-tab title and icon; line icons in place of emoji
+html/thing-o-matic/               the painting, its banner cut, and the fonts (served locally)
+favicon.svg                       the icon as a file (the script embeds its own copy)
 ```
 
-## Installing into a different Forge
+- Colours mostly work by setting Gradio's own variables, for both its light and dark modes.
+- The script marks small buttons with `data-tom-icon` and never changes their text, so code that
+  reads a button's emoji still works. An emoji it doesn't know simply stays an emoji; add it to `ICONS`.
+- The MOSS Layout tab styles itself (its own repo) and reads the `--tom-*` colours from `user.css`.
 
-Copy those three files from this repo into the other Forge's root (keeping
-`thing-o-matic-neo.js` inside its `javascript/` folder). Forge auto-loads
-`user.css` and every `.js` in `javascript/` — nothing else to configure.
+## Changing it
 
-## Editing / activating changes
+Edit the file, then hard-refresh the browser tab (**Ctrl+F5**). No restart needed.
 
-The look lives entirely in `user.css`. Edit it in place, then hard-refresh the
-browser tab (**Ctrl+F5**) — no Forge restart needed for CSS/JS-only changes
-(use in-app **Reload UI** if the refresh isn't enough).
+## The painting
 
-## Uninstall
+Made here with Krea Sick Ollie (9 steps, CFG 1), seed 1977934667. `picture-forge-banner.webp` is a
+strip of the same picture with its empty sky widened.
 
-Delete `user.css`, `favicon.svg`, and `javascript/thing-o-matic-neo.js`, then
-hard-refresh. You're back to stock.
+## Turning it off
 
----
-
-*a neo-based custom Anima build — heretics only.*
+Delete `user.css` and `javascript/thing-o-matic-neo.js`, then hard-refresh.

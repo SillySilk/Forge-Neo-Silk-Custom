@@ -1111,7 +1111,9 @@ Apache-2.0) take the control picture as an **ImageStitch reference** with `moss_
 auto-switch above sets it). Installed in `G:\LORAS\Moss\control\` (pose, depth, canny; sha256 checked). Card settings:
 LoRA 1.0, 30 steps, CFG 4, Euler/Simple, trained on MOSS SFT.
 - Pose test (example DWPose skeleton, 704x1024, seed 777): MOSS SFT followed arms + raised knee, Moody only the arms;
-  no LoRA = MOSS draws the skeleton itself. Clean images, ~85 s each. Depth and canny not tested yet.
+  no LoRA = MOSS draws the skeleton itself. Clean images, ~85 s each. Canny not tested yet.
+- Depth test (2026-12-24, stock photo, 1024x1024, 20 steps, CFG 4): Moody followed pose, framing and objects closely, 125 s
+  including a model reload. MOSS Layout's "Send to txt2img + depth" button does the whole setup (map made on the CPU).
 - Pose 3D (`extensions/sd-pose-3d-neo`) has no MOSS support of its own: use its OpenPose + hands / Depth output, ⤓ PNG,
   into ImageStitch. Its Send to ControlNet button needs ControlNet and is useless for MOSS.
 - User guide (Claude Doc): https://claude.ai/artifact/35eMYK33GbhDqbEjbTHF4a

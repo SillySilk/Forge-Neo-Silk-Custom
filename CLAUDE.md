@@ -1103,6 +1103,17 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes.
     - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
       MOSS regional LoRA (both engines), Couple Krea. No PDF report this run.
+40. Latest merge: **2026-12-26** (unattended dashboard run): upstream/neo, **14 commits, UNTAGGED**, `2.34-19` → **`2.34-33-ga926d8bc`**.
+    **1 conflict:** `modules/processing.py` (the line-ending false conflict). Merged LF copies with `git merge-file`, which left one real
+    clash: upstream now saves `pp.infotext or infotext(i)` with `suffix=pp.suffix`; kept that with our safe `seed_idx` / `prompt_idx`.
+    `loader.py` auto-merged with the Qwen3 fp8 upcast intact; canvas markers (1887 lines) and all CUSTOM marker counts unchanged.
+    - **Upstream content:** text-encoder embeddings keep fp16/bf16 storage (`out_dtype` on `ForgeOperations.Embedding`), mmap-backed weights
+      are kept as backups when a model only partly fits in VRAM, `unload_all_models()` covers every GPU, single-frame causal conv3d runs as conv2d,
+      Zero Terminal SNR sigmas are restored even if sampling fails, scripts can set their own infotext / filename suffix per image,
+      PiD can save the original image too (disabled here), prompts-from-file and XYZ grid work.
+    - **Dependency bump:** comfy-kitchen 0.2.43 → 0.2.45.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
+      MOSS regional LoRA (both engines), Couple Krea, MOSS Layout. No PDF report this run.
 
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 

@@ -58,6 +58,8 @@ class MossRegionalLora(scripts.Script):
         source = p.all_hr_prompts if is_hr and getattr(p, "all_hr_prompts", None) else p.all_prompts
         start = p.iteration * p.batch_size
         prompts = source[start : start + p.batch_size] or source
+        # MOSS Layout's inpaint filter cut the prompts down to the boxes under the mask: read what is really encoded
+        prompts = getattr(p, "_ml_inpaint_prompts", None) or prompts
 
         # the boxes are written against the first-pass size; hires keeps the aspect, so the fractions hold
         layouts, global_names = engine.collect_layouts(prompts, p.width, p.height, p.sd_model.text_processing_engine_qwen)

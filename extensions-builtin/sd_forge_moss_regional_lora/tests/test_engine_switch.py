@@ -76,5 +76,21 @@ class TestEngineSwitch(unittest.TestCase):
             is_moss.assert_called_once()
 
 
+class TestInpaintPrompts(unittest.TestCase):
+    def _prompts_read(self, **extra):
+        p = types.SimpleNamespace(all_prompts=["full"], iteration=0, batch_size=1, width=8, height=8, extra_generation_params={},
+                                  sd_model=types.SimpleNamespace(text_processing_engine_qwen=None, forge_objects=types.SimpleNamespace(unet=None)), **extra)
+        with mock.patch.object(script, "_is_moss", return_value=True), mock.patch.object(script.engine, "collect_layouts", return_value=({}, set())) as collect:
+            script.MossRegionalLora().process_before_every_sampling(p)
+        return collect.call_args.args[0]
+
+    def test_reads_the_cut_down_prompt(self):
+        self.assertEqual(self._prompts_read(_ml_inpaint_prompts=["cut"]), ["cut"])
+
+    def test_reads_the_full_prompt_otherwise(self):
+        self.assertEqual(self._prompts_read(_ml_inpaint_prompts=None), ["full"])
+        self.assertEqual(self._prompts_read(), ["full"])
+
+
 if __name__ == "__main__":
     unittest.main()

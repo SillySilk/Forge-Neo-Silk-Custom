@@ -4,6 +4,24 @@ Changes in this fork (Forge Neo — Silk Custom), newest first. Upstream changes
 [Haoming02/sd-webui-forge-classic](https://github.com/Haoming02/sd-webui-forge-classic) are
 listed only as merges; see that repo for their details.
 
+## 2026-12-28
+
+### Inpainting with a MOSS layout sends only the boxes you painted over
+
+New in the **[MOSS Layout](https://github.com/SillySilk/sd-forge-moss-layout)** extension. Repaint the rose bed of a garden and
+MOSS gets only the rose box, moved to fit the inpainted area, plus your LoRAs. A small slip into the next box is ignored. The
+saved picture keeps the full prompt. On by default; see that page for the details and a before / after picture.
+
+In this repo, the MOSS regional LoRA add-on now reads that shorter prompt, so a box's LoRA lands in the right place while inpainting.
+
+### Also since the last entry
+
+- **Reference auto-switch:** a picture in ImageStitch turns on the MOSS or Krea 2 reference setting; clearing it turns it off.
+- **Wrong-model LoRA warning** in the browser.
+- **Second engine for LoRAs per box**, ported from comfyui-moonpack (GPL-3.0).
+- **UI Preset settings are carried over** automatically to upstream's new preset system.
+- Upstream merges up to 2.34. Upstream dropped ERNIE-Image in 2.33.
+
 ## 2026-11-15
 
 ### JSON Builder is now its own extension: MOSS Layout

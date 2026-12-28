@@ -1,7 +1,7 @@
 <h1 align="center">Forge-Neo-Silk-Custom</h1>
 
 <p align="center">
-A customized fork of <a href="https://github.com/Haoming02/sd-webui-forge-classic/tree/neo">Stable Diffusion WebUI Forge Neo</a> with enhanced canvas tools, ControlNet batch fixes, and workflow improvements.
+A customized fork of <a href="https://github.com/Haoming02/sd-webui-forge-classic/tree/neo">Stable Diffusion WebUI Forge Neo</a>, built around MOSS-Image and Krea 2: box-by-box layouts, inpainting that knows which box you painted, LoRAs kept to their own box, and an extended inpaint canvas.
 </p>
 
 ---
@@ -18,15 +18,28 @@ This fork (**Forge-Neo-Silk-Custom**) sits on top of that — tracking the upstr
 
 ## Custom Features in This Fork
 
-### 1. Enhanced Inpaint Sketch Canvas
+### 1. MOSS-Image layouts, inpainting and LoRAs
+
+- **[MOSS Layout](https://github.com/SillySilk/sd-forge-moss-layout)** (separate extension, works on any recent Forge Neo): draw boxes, describe each one, send the layout prompt. Includes a character library, panel templates and a depth-map send.
+- **Inpaint only the boxes under the mask** (part of MOSS Layout): repaint the roses and MOSS hears only about the roses, not the rest of the garden.
+- **LoRA per box:** a `<lora:...>` tag inside a box's caption acts only inside that box; tags outside the boxes stay global. A second engine, ported from [comfyui-moonpack](https://github.com/moonwhaler/comfyui-moonpack), is included as an alternative.
+- **Mixed prompt lengths in one batch** come out right on MOSS.
+
+### 2. Models, LoRAs and references
+
+- **The Checkpoint list follows the UI Preset.** The model type is read from inside each file, not from its name.
+- **LoRA folder picker** beside Search in the Lora tab, so LoRAs for different models don't mix. It can follow the UI Preset.
+- **Wrong-model LoRA warning:** a pop-up says when a LoRA doesn't fit the loaded model, instead of silently doing nothing.
+- **Reference auto-switch:** adding a picture to ImageStitch turns on the matching MOSS or Krea 2 reference setting; removing the last one turns it off.
+- **Krea 2 regional prompts and regional LoRAs** through our [sd-forge-couple fork](https://github.com/SillySilk/sd-forge-couple) (separate extension).
+
+### 3. Enhanced Inpaint Sketch Canvas
 
 The built-in canvas has been significantly extended beyond upstream's improvements:
 
 **Stamp Shape System**
-- 40+ built-in shapes across categories: basic geometry, stars, arrows, comic effects (radial bursts, speed lines, concentration rings, dizzy stars), cartoon emotions, motion lines, and Western-style stamps
-- Shape palette picker with fill / outline toggle
-- Dual-color support: set independent fill color and stroke color for each shape
-- Shapes render with an outer edge outline effect for clean visibility on any background
+- Built-in shapes across categories: basic geometry, stars, arrows, comic effects, cartoon emotions and motion lines
+- Shape palette picker; shapes are filled with the brush color
 
 **Brush Enhancements**
 - Brush shape toggle: circle or rectangle (`B` key)
@@ -37,11 +50,11 @@ The built-in canvas has been significantly extended beyond upstream's improvemen
 **Cursor & Rendering Fixes**
 - Cursor preview accurately matches stamp size and rotation at all zoom levels
 - Zoom-independent stamp sizing
-- Fixed cursor drift and undo step accumulation
+- Fixed cursor drift and undo step accumulation; 50 undo steps
 
 ---
 
-### 2. ControlNet Batch Processing Fix
+### 4. ControlNet Batch Processing Fix
 
 Upstream ControlNet batch modes only processed the first image in a set. This fork fixes:
 
@@ -55,27 +68,17 @@ optimal_batch_size = 2  # 6-8 GB VRAM: 1-2 | 10-12 GB: 2-4 | 16+ GB: 4-6
 
 ---
 
-### 3. Preprocessor Resize Fix
+### 5. Preprocessor Resize Fix
 
 ControlNet preprocessors previously crashed on images with invalid or non-standard resolutions. This fork adds graceful handling for those edge cases.
 
 ---
 
-### 4. Custom Generation Defaults
-
-Adjusted defaults that work better for modern models out of the box:
+### 6. Custom Generation Defaults
 
 | Setting | Upstream | This Fork |
 |---|---|---|
 | Denoising strength | 0.75 | 0.60 |
-| Sampling steps | 20 | 30 |
-
----
-
-### 5. sd-forge-couple Extension
-
-Includes [sd-forge-couple](https://github.com/Haoming02/sd-forge-couple) with one additional feature:
-- **Paste support for background images** — paste from clipboard directly into the background image input
 
 ---
 
@@ -102,14 +105,14 @@ Includes [sd-forge-couple](https://github.com/Haoming02/sd-forge-couple) with on
    ```bash
    uv venv venv --python 3.13 --seed
    ```
-   Then add `--uv` to your launch arguments in `webui-user.bat`.
+   Then add `--uv` to your launch arguments in `webui.settings.bat`.
 
    Or standard Python:
    - Install [Python 3.13](https://www.python.org/downloads/) with "Add to PATH" checked
 
 3. **Configure launch arguments**
 
-   Copy `webui-user.bat` and edit the `COMMANDLINE_ARGS` line. Example for 16 GB VRAM:
+   Open `webui.settings.bat` and edit the `COMMANDLINE_ARGS` line. Example for 16 GB VRAM:
    ```bat
    set COMMANDLINE_ARGS=--sage --cuda-malloc --cuda-stream --pin-shared-memory --fast-fp16 --highvram
    ```
@@ -117,7 +120,7 @@ Includes [sd-forge-couple](https://github.com/Haoming02/sd-forge-couple) with on
 
 4. **Launch**
    ```bash
-   webui-user.bat
+   webui.bat
    ```
    The first launch installs all dependencies automatically. The browser will open when ready.
 
@@ -146,7 +149,6 @@ The AI can read files in the directory, run commands, and troubleshoot errors as
 - [Changelog](CHANGELOG.md): what changed in this fork, newest first
 - [Canvas Enhancements](docs/canvas-enhancements.md) — brush shape, rotation, straight-line drawing
 - [Custom Stamp Shapes](docs/canvas-custom-shapes.md) — full shape library reference
-- [Z-Image + ControlNet Guide](docs/zimage-controlnet-port.md) — working configuration for Z-Image with ControlNet
 
 ---
 

@@ -262,6 +262,13 @@ so it runs beside the stock builder. Personal `.jbcast` casts live in its `chara
   work with MOSS Layout prompts exactly as before.
 - Upstream PRs #1591-1593 (from the built-in era) may still be open; if they merge, nothing here changes.
 
+### MOSS inpaint: only the boxes under the mask (added 2026-12-28)
+Lives in the MOSS Layout extension (`scripts/moss_inpaint.py`, notes in its `CLAUDE.md`); toggle `moss_inpaint_boxes` is in Quicksettings, on.
+This repo's part: `sd_forge_moss_regional_lora/scripts/moss_regional_lora.py` reads `p._ml_inpaint_prompts` (the cut-down prompt) before
+`p.all_prompts`. The disabled `_mp` engine does **not**: it plans item numbers in `before_process_batch`, maybe before the cut. Fix that
+before re-enabling it. Verified in the browser on a garden layout (Shutter v2.0): toggle off painted a mini garden into the rose bed, on gave
+only roses; two boxes with a global, a box and a dropped LoRA; Whole picture. Not covered: upscaled / cropped pictures, ADetailer's pass.
+
 ### Wrong-model LoRA pop-up (added 2026-11-20) ⚠ `networks.py`, `extra_networks_lora.py`, `main_thread.py`
 A LoRA that patches nothing into the loaded model (e.g. a MOSS LoRA on Krea 2) is listed in `mismatched_networks`
 with a plain reason (`mismatch_reason()`: model name + the LoRA's own architecture or its `G:\LORAS` folder), and a

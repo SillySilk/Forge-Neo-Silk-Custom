@@ -258,6 +258,8 @@ its working notes are in that repo's `CLAUDE.md`. Everything is renamed (`ml-` /
 so it runs beside the stock builder. Personal `.jbcast` casts live in its `characters/` (gitignored there).
 - **`extensions-builtin/sd_forge_json_builder` is upstream's again** and is in `disabled_extensions`. Take upstream's
   version on every merge; never re-customise it. The old customs are in history up to `12bda952`.
+- **Boxes from picture** (2026-12-28) runs the installed LoRA Forge in the background; its folder is the option
+  `moss_layout_lora_forge_dir`. The extension's `CLAUDE.md` lists the LoRA Forge functions it relies on.
 - The prompt format is unchanged, so the MOSS regional LoRA add-on and the sd-dynamic-prompts `_protect_layout` fix
   work with MOSS Layout prompts exactly as before.
 - Upstream PRs #1591-1593 (from the built-in era) may still be open; if they merge, nothing here changes.

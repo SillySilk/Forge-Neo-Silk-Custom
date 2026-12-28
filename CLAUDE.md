@@ -267,7 +267,8 @@ Lives in the MOSS Layout extension (`scripts/moss_inpaint.py`, notes in its `CLA
 This repo's part: `sd_forge_moss_regional_lora/scripts/moss_regional_lora.py` reads `p._ml_inpaint_prompts` (the cut-down prompt) before
 `p.all_prompts`. The disabled `_mp` engine does **not**: it plans item numbers in `before_process_batch`, maybe before the cut. Fix that
 before re-enabling it. Verified in the browser on a garden layout (Shutter v2.0): toggle off painted a mini garden into the rose bed, on gave
-only roses; two boxes with a global, a box and a dropped LoRA; Whole picture. Not covered: upscaled / cropped pictures, ADetailer's pass.
+only roses; two boxes with a global, a box and a dropped LoRA; Whole picture. Since then only the unpainted boxes are cut; the main
+caption, tags and Extra stay word for word (owner's decision, not yet run live). Not covered: upscaled / cropped pictures, ADetailer's pass.
 
 ### Wrong-model LoRA pop-up (added 2026-11-20) ⚠ `networks.py`, `extra_networks_lora.py`, `main_thread.py`
 A LoRA that patches nothing into the loaded model (e.g. a MOSS LoRA on Krea 2) is listed in `mismatched_networks`

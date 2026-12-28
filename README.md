@@ -21,7 +21,7 @@ This fork (**Forge-Neo-Silk-Custom**) sits on top of that — tracking the upstr
 ### 1. MOSS-Image layouts, inpainting and LoRAs
 
 - **[MOSS Layout](https://github.com/SillySilk/sd-forge-moss-layout)** (separate extension, works on any recent Forge Neo): draw boxes, describe each one, send the layout prompt. Includes a character library, panel templates, a depth-map send, layouts reopened from saved pictures, and boxes you can switch off.
-- **Inpaint only the boxes under the mask** (part of MOSS Layout): repaint the roses and MOSS hears only about the roses, not the rest of the garden.
+- **Inpaint only the boxes under the mask** (part of MOSS Layout): repaint the roses and the boxes for the rest of the garden are left out of the prompt; the main caption, tags and LoRAs stay.
 - **LoRA per box:** a `<lora:...>` tag inside a box's caption acts only inside that box; tags outside the boxes stay global. A second engine, ported from [comfyui-moonpack](https://github.com/moonwhaler/comfyui-moonpack), is included as an alternative.
 - **Mixed prompt lengths in one batch** come out right on MOSS.
 

@@ -1114,6 +1114,16 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - **Dependency bump:** comfy-kitchen 0.2.43 → 0.2.45.
     - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
       MOSS regional LoRA (both engines), Couple Krea, MOSS Layout. No PDF report this run.
+41. Latest merge: **2026-12-27** (unattended dashboard run): upstream/neo, **5 commits, UNTAGGED**, `2.34-33` → **`2.34-38-gac73c77c`**.
+    **1 conflict:** `modules/processing.py` (the line-ending false conflict; took ours and applied upstream's one real change).
+    Canvas markers (1887 lines) and all CUSTOM marker counts unchanged.
+    - **Upstream content:** Spectrum gains a second mode, **Forecast Cache** (`lib_spectrum/forecast_cache.py`), and counts sampler steps
+      rather than model calls (correct with SLG or low VRAM); its script args grew from 7 to 12 after `enable`. The Gallery Height setting now
+      sets a CSS variable, the hires quick button reloads the model when no hires checkpoint is set (or with PiD), garbage collection runs before
+      the CUDA cache is emptied, and the model help link checks for "SD" in the preset name.
+    - No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
+      MOSS regional LoRA (both engines), Couple Krea, MOSS Layout. No PDF report this run.
 
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 

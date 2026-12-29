@@ -3,18 +3,11 @@
 # and is recorded with the image.
 
 import logging
-import re
 
 from modules import scripts, shared
-from modules_forge.checkpoint_settings import profile_of
+from modules_forge.checkpoint_settings import add_tag, profile_of
 
 logger = logging.getLogger("checkpoint_settings")
-
-
-def add_tag(prompts: list[str], name: str, weight: float) -> list[str]:
-    """a tag for the same LoRA already in the prompt wins"""
-    present = re.compile(rf"<lora:{re.escape(name)}(?=[:>])", re.IGNORECASE)
-    return [prompt if present.search(prompt) else f"{prompt} <lora:{name}:{weight}>" for prompt in prompts]
 
 
 class CheckpointSettings(scripts.Script):
@@ -39,7 +32,8 @@ class CheckpointSettings(scripts.Script):
             p.comment(message)
             return
 
+        alias = networks.available_networks[profile.lora].alias
         if p.steps <= profile.lora_max_steps:
-            p.all_prompts = add_tag(p.all_prompts, profile.lora, profile.lora_weight)
+            p.all_prompts = add_tag(p.all_prompts, profile.lora, profile.lora_weight, alias)
         if getattr(p, "enable_hr", False) and (p.hr_second_pass_steps or p.steps) <= profile.lora_max_steps:
-            p.all_hr_prompts = add_tag(p.all_hr_prompts, profile.lora, profile.lora_weight)
+            p.all_hr_prompts = add_tag(p.all_hr_prompts, profile.lora, profile.lora_weight, alias)

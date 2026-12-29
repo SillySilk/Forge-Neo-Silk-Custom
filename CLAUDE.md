@@ -269,6 +269,16 @@ At 1024 a 1152x1664 reference came back with doubled edges (upstream issue 1668)
 conradlocke, V2 = non-commercial. One at a time, weight 1, 8 steps, CFG 1, picture in ImageStitch (the auto-switch ticks the reference
 setting). About 2 min per edit at 1152x1664. This supersedes the "open quality issue" note further down for these LoRAs.
 
+### [Krea2] Person to Person box — `sd_forge_reference_autoswitch/scripts/krea_person.py` (added 2026-12-29)
+A second Quicksettings box next to `krea2_do_reference` (`krea2_person_to_person`; pinned in `quicksettings_list`). Ticking it ticks the
+reference box; unticking it keeps the reference box only while ImageStitch holds a picture (wired in `reference_autoswitch.py`, needs both
+boxes pinned). While on, `process()` adds the LoRA from **Settings → Krea 2 Person to Person** (`krea2_person_lora`, `krea2_person_lora_weight`;
+default `Krea2 Identity Edit v2` at 1) to the end of the prompt, only on Krea 2 and only with a reference picture (img2img's own picture
+counts). A tag for that LoRA already in the prompt, by file name or alias, wins. When a new version comes out, change it in Settings, not in code.
+- `add_tag()` is shared with the Kromoss add-on and lives in `modules_forge/checkpoint_settings.py`.
+- Verified in a browser: every box / photo combination, the Settings dropdown, and a two-photo swap (scene first, person second, 1280², the preset's
+  9 steps ER SDE: about 3 min sampling). The person's own sweater carried over despite the prompt, a known limit of the LoRA. Tests: `tests/test_krea_person.py`.
+
 ### JSON Builder → moved out to MOSS Layout (2026-11-15)
 All of our JSON Builder work (follow txt2img size, LoRA picker, reference image, editing tools, characters,
 tags / palette, Thing-o-Matic panel) now lives in its own public extension

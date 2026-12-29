@@ -6,6 +6,7 @@
 # The profile's LoRA is added by extensions-builtin/sd_forge_checkpoint_settings when an image is made.
 
 import os
+import re
 from dataclasses import dataclass
 
 import gradio as gr
@@ -45,6 +46,13 @@ FIELDS: tuple[tuple[str, str, str], ...] = (
 def profile_of(checkpoint: str | None) -> Profile | None:
     name = os.path.basename(checkpoint or "").lower()
     return next((profile for key, profile in PROFILES.items() if key in name), None)
+
+
+def add_tag(prompts: list[str], name: str, weight: float, alias: str | None = None) -> list[str]:
+    """adds a LoRA at the end of each prompt; a tag for it already there, under either name, wins"""
+    names = "|".join(re.escape(n) for n in (name, alias) if n)
+    present = re.compile(rf"<lora:(?:{names})(?=[:>])", re.IGNORECASE)
+    return [prompt if present.search(prompt) else f"{prompt} <lora:{name}:{weight:g}>" for prompt in prompts]
 
 
 def switch(checkpoint: str | None, arch: str | None, saved: dict | None, current: list) -> tuple[dict | None, list | None]:

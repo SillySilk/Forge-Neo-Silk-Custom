@@ -26,6 +26,8 @@ SETTINGS = {  # key: (value with pictures, value without)
     "moss_do_reference": ("ai-toolkit", "Disable"),
     "krea2_do_reference": (True, False),
 }
+PERSON_ID = "setting_krea2_person_to_person"  # its LoRA is added by krea_person.py
+REFERENCE_ID = "setting_krea2_do_reference"
 SETTING_IDS = {f"setting_{key}": key for key in SETTINGS}
 GALLERY_IDS = {
     "script_txt2img_imagestitch_integrated_ref_latent",
@@ -43,12 +45,24 @@ class _Stitch:
 
 _last_accordion: InputAccordionImpl | None = None
 _stitches: list[_Stitch] = []
+_krea_boxes: dict[str, gr.Checkbox] = {}
 
 
 def _switch(key: str, has_pictures: bool, with_accordion: bool):
     on, off = SETTINGS[key]
     value = on if has_pictures else off
     return (value, has_pictures) if with_accordion else value
+
+
+def _wire_person(person: gr.Checkbox, reference: gr.Checkbox):
+    """ticking the person box ticks the reference box; unticking it keeps the reference only if a picture is loaded"""
+    person.change(
+        fn=lambda on, *galleries: bool(on) or any(galleries),
+        inputs=[person, *(s.gallery for s in _stitches)],
+        outputs=[reference],
+        show_progress=False,
+        queue=False,
+    )
 
 
 def _after_component(component, **kwargs):
@@ -74,6 +88,12 @@ def _after_component(component, **kwargs):
 
     # the setting is also built outside any Blocks; only the quicksetting copy, built inside the
     # main demo, can take events
+    if elem_id in (PERSON_ID, REFERENCE_ID) and _stitches and Context.root_block is not None:
+        _krea_boxes[elem_id] = component
+        if len(_krea_boxes) == 2:
+            _wire_person(_krea_boxes[PERSON_ID], _krea_boxes[REFERENCE_ID])
+            _krea_boxes.clear()
+
     key = SETTING_IDS.get(elem_id)
     if key is None or not _stitches or Context.root_block is None:
         return

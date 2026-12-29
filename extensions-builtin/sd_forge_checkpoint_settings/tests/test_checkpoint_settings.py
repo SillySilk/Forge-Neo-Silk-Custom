@@ -51,6 +51,10 @@ class Tag(unittest.TestCase):
     def test_own_weight_wins(self):
         self.assertEqual(script.add_tag(["a <lora:kromoss 8 steps:1>"], "Kromoss 8 steps", 0.7), ["a <lora:kromoss 8 steps:1>"])
 
+    def test_alias_counts_as_present(self):
+        self.assertEqual(script.add_tag(["a <lora:other name:1>"], "File", 1.0, "Other Name"), ["a <lora:other name:1>"])
+        self.assertEqual(script.add_tag(["a"], "File", 1.0, "Other Name"), ["a <lora:File:1>"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -20,6 +20,7 @@ from modules import (
     ui_common,
 )
 from modules.util import model_path_sort_key
+from modules_forge import checkpoint_settings
 from modules_forge.presets import Preset, Sampling, load_presets, reset_registration
 
 logger = logging.getLogger("ui_models")
@@ -333,6 +334,9 @@ def forge_main_entry():
     # choices existed (and race refresh_models() clearing module_list), so the first preset
     # after a launch sometimes did not apply.
     _event_load.then(on_preset_change, inputs=[ui_forge_preset], outputs=output_targets, queue=False, show_progress=False).then(js="syncLoraFolderToPreset", fn=None, queue=False, show_progress=False)
+
+    # CUSTOM (Forge Neo): steps / CFG that belong to one checkpoint (Kromoss: 8 steps)
+    checkpoint_settings.wire(ui_checkpoint, ui_forge_preset, ALL_PRESETS, get_a1111_ui_component)
 
     refresh_model_loading_parameters()
     _refreshed_callback()

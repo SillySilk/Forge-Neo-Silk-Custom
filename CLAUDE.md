@@ -249,6 +249,19 @@ Files it cannot recognize are listed under every preset, with a warning in the l
 - A new upstream model class needs a line in `_CLASS_TO_PRESET`, or its files show under every preset.
 - Verified live: moss 5, anima 3, krea 6, klein 3, wan 5, qwen21 3, matching the files on disk exactly.
 
+### Kromoss: settings that follow a checkpoint ⚠ `main_entry.py` (added 2026-12-29)
+Picking a checkpoint with `kromoss` in its file name sets 8 steps, CFG 1.75, Euler / Simple on both tabs (hires too); picking
+another MOSS model puts the previous values back; changing the UI Preset just uses that preset's values. `PROFILES` in
+`modules_forge/checkpoint_settings.py` holds the table (add a line for another such model); one `checkpoint_settings.wire(...)`
+line in `forge_main_entry()` connects it.
+- Its speed LoRA (`G:\LORAS\Moss\speed\Kromoss 8 steps`, weight 0.7) is added to the end of the prompt by
+  `extensions-builtin/sd_forge_checkpoint_settings` when an image is made. Not added above 12 steps (then it runs as a normal
+  ~50-step, CFG 3 model); a tag for it already in the prompt wins. API calls get the LoRA but must send their own steps / CFG.
+- Files: `lodestones/Kromoss` (Apache-2.0), int8 convrot + `8-steps-dmd-lora`.
+- Measured 1280², seed 777, layout prompt: Kromoss 15 s sampling, Shutter v2.0 at 25 steps CFG 6 55 s; every box in place.
+  "Automatic (fp16 LoRA)" (on-the-fly) was 3x slower (50 s) for a slightly cleaner face; the plain merge is fine.
+- Tests: `extensions-builtin/sd_forge_checkpoint_settings/tests/`. Verified in a browser: pick, un-pick, preset round trip, reload.
+
 ### JSON Builder → moved out to MOSS Layout (2026-11-15)
 All of our JSON Builder work (follow txt2img size, LoRA picker, reference image, editing tools, characters,
 tags / palette, Thing-o-Matic panel) now lives in its own public extension

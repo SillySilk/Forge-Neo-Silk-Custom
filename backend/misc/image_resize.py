@@ -5,13 +5,16 @@ import torch
 from PIL import Image
 
 
-def resize_reference(samples: torch.Tensor, multiple: int = 16, resolution: int = 0) -> torch.Tensor:
+def resize_reference(samples: torch.Tensor, multiple: int = 16, resolution: int = 0, max_side: int | None = None) -> torch.Tensor:
     from modules.shared import opts
+
+    # CUSTOM (Forge Neo): max_side replaces the reference_max_side setting for one caller (Krea 2)
+    limit = opts.reference_max_side if max_side is None else max_side
 
     height, width = samples.shape[-2:]
 
     scale = min(
-        (val / math.sqrt(width * height) for val in (resolution, opts.reference_max_side) if val > 0),
+        (val / math.sqrt(width * height) for val in (resolution, limit) if val > 0),
         default=1.0,
     )
 

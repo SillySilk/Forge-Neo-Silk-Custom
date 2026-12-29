@@ -262,6 +262,13 @@ line in `forge_main_entry()` connects it.
   "Automatic (fp16 LoRA)" (on-the-fly) was 3x slower (50 s) for a slightly cleaner face; the plain merge is fine.
 - Tests: `extensions-builtin/sd_forge_checkpoint_settings/tests/`. Verified in a browser: pick, un-pick, preset round trip, reload.
 
+### Krea 2 reference size + edit LoRAs ⚠ `backend/diffusion_engine/krea.py`, `backend/misc/image_resize.py` (added 2026-12-29)
+Krea 2 references keep up to 2048x2048 worth of pixels whatever `reference_max_side` (1024) says: `resize_reference(..., max_side=2048)`.
+At 1024 a 1152x1664 reference came back with doubled edges (upstream issue 1668). MOSS / Qwen still use the setting.
+`G:\LORAS\krea2\image edit mode\`: `Krea2 Identity Edit v2` (same person, new scene) and `Krea2 General Edit v2` (change one thing), r128,
+conradlocke, V2 = non-commercial. One at a time, weight 1, 8 steps, CFG 1, picture in ImageStitch (the auto-switch ticks the reference
+setting). About 2 min per edit at 1152x1664. This supersedes the "open quality issue" note further down for these LoRAs.
+
 ### JSON Builder → moved out to MOSS Layout (2026-11-15)
 All of our JSON Builder work (follow txt2img size, LoRA picker, reference image, editing tools, characters,
 tags / palette, Thing-o-Matic panel) now lives in its own public extension
@@ -624,6 +631,9 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     uncensored. The `Qwen3-8B` file targets **Klein 9B**, which we do not have.
   - `zit` (Z-Image) still points at the old bf16 safetensors — deliberately left alone since
     Z-Image is not in use; that file is also the fallback, so **do not delete it**.
+- **PiD files replaced 2026-12-29** by v1.5 int8 (Hippotes repack, 1.7 GB each): `pid_v1.5_flux2_int8 (MOSS)` + `VAE (Klein + ERNIE + MOSS)`,
+  `pid_v1.5_qwenimage_int8 (Krea 2)` + `VAE (Anima + Krea 2 + PiD)`. Both verified 512² → 2048². The v1.0 qwenimage and sdxl files are gone;
+  the `sd_forge_pid` extension is still disabled (owner does not use it). Older notes:
 - **PiD (NVIDIA pixel-diffusion decoder/upscaler)** — default-OFF (flipped 2026-07-01: the
   4× fixed upscale means 1280² → 5120² output every gen, too heavy as a default). Enable
   per-image via the "PiD Integrated" accordion checkbox in txt2img/img2img — the Anima

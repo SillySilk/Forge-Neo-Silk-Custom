@@ -77,7 +77,9 @@ class Krea2(ForgeDiffusionEngine):
 
         _vision = resize_reference(samples, 1, 768).movedim(1, -1)[:, :, :, :3]
 
-        s = resize_reference(samples)
+        # CUSTOM (Forge Neo): a reference shrunk below the output size comes back with doubled edges (upstream issue 1668),
+        # so Krea 2 keeps up to 2048x2048 worth of pixels whatever reference_max_side says
+        s = resize_reference(samples, max_side=2048)
         sample = self.forge_objects.vae.encode(s.movedim(1, -1)[:, :, :, :3])
         _latent = self.forge_objects.vae.first_stage_model.process_in(sample)
 

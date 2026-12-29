@@ -1134,6 +1134,18 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes.
     - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
       MOSS regional LoRA (both engines), Couple Krea, MOSS Layout. No PDF report this run.
+42. Latest merge: **2026-12-29** (unattended dashboard run): upstream/neo, **5 commits, UNTAGGED**, `2.34-38` → **`2.34-43-g137a0bb8`**.
+    **1 conflict:** `modules/processing.py` (the line-ending false conflict; merged LF copies with `git merge-file`, zero real clashes).
+    Canvas markers (1887 lines) and all CUSTOM marker counts unchanged.
+    - **Upstream content:** new setting `deferred_sampling_group_size` ("Batch Prompt Encoding", default 1 = off) with
+      `modules/conditioning_batch.py`: encodes several upcoming prompts before sampling (scripts, batch count, img2img batch).
+      Skip pressed during prompt encoding now drops that batch cleanly, "restore progress" works with the video output, and
+      `create_submit_args(args, outputCount)` in `ui.js` cuts a **fixed** number of outputs (5 for txt2img / img2img, 4 for upscale,
+      3 for extras), so adding an output to those buttons means changing the number. `keepAlive.js` throttles hidden tabs; `--data-dir` static paths.
+    - Not tested: Batch Prompt Encoding above 1 with MOSS / box LoRAs / MOSS inpaint. Leave it at 1 until tried.
+    - No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
+      MOSS regional LoRA (both engines), Couple Krea, MOSS Layout (Python + JS). No PDF report this run.
 
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 

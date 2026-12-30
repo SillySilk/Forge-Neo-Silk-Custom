@@ -1179,6 +1179,14 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes.
     - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass:
       MOSS regional LoRA (both engines), Couple Krea, MOSS Layout (Python + JS). No PDF report this run.
+43. Latest merge: **2026-12-30** (unattended dashboard run): upstream/neo, **2 commits, UNTAGGED**, `2.34-43` → **`2.34-45-gf8fb5427`**.
+    **Clean merge, zero conflicts**; no ⚠ file touched. Canvas markers (1887 lines) and all CUSTOM marker counts unchanged.
+    - **Upstream content:** `checkpoint_tiles()` renamed `checkpoint_titles()` (old name kept as an alias, still used by ADetailer) and it now
+      takes `checkpoints_lock`, so never call it while holding that lock (deadlock). img2img batch with "PNG info" reads the settings before
+      the resize drops them, and bad Seed / CFG / Steps values fall back to the UI's.
+    - No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass: MOSS regional LoRA
+      (both engines), checkpoint settings, Person to Person, Couple Krea, MOSS Layout (Python + JS). No PDF report this run.
 
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 

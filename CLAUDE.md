@@ -1187,6 +1187,16 @@ Re-apply the item below on every upstream sync — a plain re-sync silently reve
     - No dependency changes.
     - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass: MOSS regional LoRA
       (both engines), checkpoint settings, Person to Person, Couple Krea, MOSS Layout (Python + JS). No PDF report this run.
+44. Latest merge: **2026-12-31** (unattended dashboard run): upstream/neo, **3 commits**, `2.34-45` → **`2.35-1-ga04e05df`**
+    (crosses the new tag **2.35**). **2 conflicts**: README (kept ours) and `modules/processing.py` (the line-ending false conflict, plus
+    6 real clashes on LF copies with `git merge-file`). Canvas markers (1887 lines) and all CUSTOM marker counts unchanged.
+    - `processing.py`: upstream saves images with `save_prompts[i]` instead of `p.prompts[i]`; kept that with our safe indexing, so it reads
+      `save_prompts[prompt_idx]` / `p.seeds[seed_idx]`. On the next conflict keep `save_prompts`, not `p.prompts`.
+    - **Upstream content:** "Save Raw Comments" (`save_prompt_comments`, default off) now also covers the prompt used in file names, the grid, and the
+      before-hires-fix image; "Latent Upscale" with whole-picture inpainting falls back to "Just Resize" with a warning.
+    - No dependency changes.
+    - **Checked:** start-up only (no generations): args accepted, `Startup time` reached, 0 tracebacks. Unit tests pass: MOSS regional LoRA
+      (both engines), checkpoint settings, Person to Person, Couple Krea, MOSS Layout (Python + JS). No PDF report this run.
 
 ## MOSS — control LoRAs (pose / depth / canny), no ControlNet (tested 2026-12-11)
 
